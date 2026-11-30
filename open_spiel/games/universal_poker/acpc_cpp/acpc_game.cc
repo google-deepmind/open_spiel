@@ -62,6 +62,10 @@ void readGameToStruct(const std::string &gameDef,
 
   FILE *f = fmemopen(&buf, kStringBuffersize, "r");
   project_acpc_server::Game *game = project_acpc_server::readGame(f);
+  if (game == nullptr) {
+    fclose(f);
+    SpielFatalError("Could not parse ACPC game definition.");
+  }
   memcpy(acpc_game, game, sizeof(project_acpc_server::Game));
 
   free(game);

@@ -15,6 +15,9 @@
 #include "open_spiel/games/universal_poker/acpc_cpp/acpc_game.h"
 
 #include <iostream>
+#include <string>
+
+#include "open_spiel/spiel_utils.h"
 
 namespace open_spiel {
 namespace universal_poker {
@@ -57,10 +60,25 @@ void BasicACPCTests() {
   SPIEL_CHECK_EQ(game.TotalMoney(), 2400);
 }
 
+void InvalidNumPlayersTest() {
+  struct ParseError {};
+  SetErrorHandler([](const std::string&) { throw ParseError{}; });
+  bool threw = false;
+  try {
+    ACPCGame game("GAMEDEF\nlimit\nnumPlayers = 11\nnumRounds = 1\n"
+                  "blind = 1 1\nraiseSize = 1\nnumSuits = 1\nnumRanks = 3\n"
+                  "numHoleCards = 1\nnumBoardCards = 0\nEND GAMEDEF\n");
+  } catch (const ParseError&) {
+    threw = true;
+  }
+  SPIEL_CHECK_TRUE(threw);
+}
+
 }  // namespace acpc_cpp
 }  // namespace universal_poker
 }  // namespace open_spiel
 
 int main(int argc, char **argv) {
   open_spiel::universal_poker::acpc_cpp::BasicACPCTests();
+  open_spiel::universal_poker::acpc_cpp::InvalidNumPlayersTest();
 }
