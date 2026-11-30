@@ -50,26 +50,48 @@ const char* kExtendedBosFilename = EFG_PATH_PREFIX "extended_bos.efg";
 const char* kExtendedMPFilename = EFG_PATH_PREFIX "extended_mp.efg";
 const char* kExtendedShapleysFilename = EFG_PATH_PREFIX "extended_shapleys.efg";
 
+std::string SingleActionChain(char node_type, int depth) {
+  std::string tree = "EFG 2 R \"chain\" { \"P1\" \"P2\" }\n";
+  for (int infoset = 1; infoset <= depth; ++infoset) {
+    if (node_type == 'p') {
+      tree += "p \"\" 1 " + std::to_string(infoset) + " { \"a\" } 0\n";
+    } else {
+      tree += "c \"\" 1 { \"a\" 1 } 0\n";
+    }
+  }
+  return tree + "t \"\" 1 { 0 0 }\n";
+}
+
+struct ScopedThrowingErrorHandler {
+  ScopedThrowingErrorHandler() {
+    SetErrorHandler(
+        [](const std::string& msg) { throw std::runtime_error(msg); });
+  }
+  ~ScopedThrowingErrorHandler() { SetErrorHandler(SpielDefaultErrorHandler); }
+};
+
+std::string ParseError(const std::string& tree) {
+  ScopedThrowingErrorHandler handler;
+  try {
+    LoadEFGGame(tree);
+  } catch (const std::runtime_error& e) {
+    return e.what();
+  }
+  return "";
+}
+
 void EFGGameParseDepthTest() {
   constexpr int kMaxDepth = 1000;
-  const std::string chance = "c \"\" 1 { \"a\" 1 } 0\n";
-  const std::string terminal = "t \"\" 1 { 0 0 }\n";
-  std::string tree = "EFG 2 R \"chain\" { \"P1\" \"P2\" }\n";
-  for (int i = 0; i < kMaxDepth; ++i) {
-    tree += chance;
-  }
-  SPIEL_CHECK_EQ(LoadEFGGame(tree + terminal)->MaxGameLength(), kMaxDepth);
+  for (char node_type : {'c', 'p'}) {
+    auto game = LoadEFGGame(SingleActionChain(node_type, kMaxDepth));
+    SPIEL_CHECK_EQ(game->MaxGameLength(), kMaxDepth);
 
-  std::string error;
-  SetErrorHandler(
-      [](const std::string& msg) { throw std::runtime_error(msg); });
-  try {
-    LoadEFGGame(tree + chance + terminal);
-  } catch (const std::runtime_error& e) {
-    error = e.what();
+    // Put first a terminal, then an internal node at the first excessive depth.
+    for (int depth : {kMaxDepth + 1, kMaxDepth + 2}) {
+      std::string error = ParseError(SingleActionChain(node_type, depth));
+      SPIEL_CHECK_NE(error.find("depth = 1001"), std::string::npos);
+    }
   }
-  SetErrorHandler(SpielDefaultErrorHandler);
-  SPIEL_CHECK_NE(error.find("depth = 1001"), std::string::npos);
 }
 
 void EFGGameSimTestsSampleFromData() {
