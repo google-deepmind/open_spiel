@@ -16,6 +16,8 @@
 
 #include <cstdlib>
 #include <memory>
+#include <stdexcept>
+#include <string>
 
 #include "absl/types/optional.h"
 #include "open_spiel/games/efg_game/efg_game_data.h"
@@ -25,6 +27,9 @@
 #include "open_spiel/utils/init.h"
 
 namespace open_spiel {
+
+void SpielDefaultErrorHandler(const std::string& error_msg);
+
 namespace efg_game {
 namespace {
 
@@ -44,6 +49,50 @@ const char* kSignalingFilename = EFG_PATH_PREFIX
 const char* kExtendedBosFilename = EFG_PATH_PREFIX "extended_bos.efg";
 const char* kExtendedMPFilename = EFG_PATH_PREFIX "extended_mp.efg";
 const char* kExtendedShapleysFilename = EFG_PATH_PREFIX "extended_shapleys.efg";
+
+std::string SingleActionChain(char node_type, int depth) {
+  std::string tree = "EFG 2 R \"chain\" { \"P1\" \"P2\" }\n";
+  for (int infoset = 1; infoset <= depth; ++infoset) {
+    if (node_type == 'p') {
+      tree += "p \"\" 1 " + std::to_string(infoset) + " { \"a\" } 0\n";
+    } else {
+      tree += "c \"\" 1 { \"a\" 1 } 0\n";
+    }
+  }
+  return tree + "t \"\" 1 { 0 0 }\n";
+}
+
+struct ScopedThrowingErrorHandler {
+  ScopedThrowingErrorHandler() {
+    SetErrorHandler(
+        [](const std::string& msg) { throw std::runtime_error(msg); });
+  }
+  ~ScopedThrowingErrorHandler() { SetErrorHandler(SpielDefaultErrorHandler); }
+};
+
+std::string ParseError(const std::string& tree) {
+  ScopedThrowingErrorHandler handler;
+  try {
+    LoadEFGGame(tree);
+  } catch (const std::runtime_error& e) {
+    return e.what();
+  }
+  return "";
+}
+
+void EFGGameParseDepthTest() {
+  constexpr int kMaxDepth = 1000;
+  for (char node_type : {'c', 'p'}) {
+    auto game = LoadEFGGame(SingleActionChain(node_type, kMaxDepth));
+    SPIEL_CHECK_EQ(game->MaxGameLength(), kMaxDepth);
+
+    // Put first a terminal, then an internal node at the first excessive depth.
+    for (int depth : {kMaxDepth + 1, kMaxDepth + 2}) {
+      std::string error = ParseError(SingleActionChain(node_type, depth));
+      SPIEL_CHECK_NE(error.find("depth = 1001"), std::string::npos);
+    }
+  }
+}
 
 void EFGGameSimTestsSampleFromData() {
   std::shared_ptr<const Game> game = LoadEFGGame(GetSampleEFGData());
@@ -207,6 +256,7 @@ void EFGGameSimTestsExtendedFromFile() {
 
 int main(int argc, char** argv) {
   open_spiel::Init("", &argc, &argv, true);
+  open_spiel::efg_game::EFGGameParseDepthTest();
   open_spiel::efg_game::EFGGameSimTestsSampleFromData();
   open_spiel::efg_game::EFGGameSimTestsKuhnFromData();
   open_spiel::efg_game::EFGGameCommasFromFile();
