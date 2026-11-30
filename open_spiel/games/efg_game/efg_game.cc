@@ -40,6 +40,9 @@ namespace open_spiel {
 namespace efg_game {
 namespace {
 
+// Bound recursion so that deeply nested input cannot exhaust the parser's stack.
+constexpr int kMaxParseDepth = 1000;
+
 // Facts about the game. These are defaults that will differ depending on the
 // game's descriptions. Using dummy defaults just to register the game.
 const GameType kGameType{/*short_name=*/"efg_game",
@@ -751,6 +754,7 @@ void EFGGame::ParseTerminalNode(Node* parent, Node* child, int depth) {
 }
 
 void EFGGame::RecParseSubtree(Node* parent, Node* child, int depth) {
+  SPIEL_EFG_PARSE_CHECK_LE(depth, kMaxParseDepth);
   switch (string_data_.at(pos_)) {
     case 'c':
       ParseChanceNode(parent, child, depth);
