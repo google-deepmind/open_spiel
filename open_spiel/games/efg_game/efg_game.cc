@@ -644,6 +644,8 @@ void EFGGame::ParsePlayerNode(Node* parent, Node* child, int depth) {
   SPIEL_EFG_PARSE_CHECK_FALSE(string_data_.at(pos_) == '"');
   SPIEL_EFG_PARSE_CHECK_TRUE(
       absl::SimpleAtoi(NextToken(), &child->player_number));
+  SPIEL_EFG_PARSE_CHECK_GE(child->player_number, 1);
+  SPIEL_EFG_PARSE_CHECK_LE(child->player_number, num_players_);
   SPIEL_EFG_PARSE_CHECK_TRUE(
       absl::SimpleAtoi(NextToken(), &child->infoset_number));
   infoset_num_to_states_count_[child->player_number - 1]
