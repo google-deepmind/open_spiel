@@ -16,7 +16,10 @@
 
 #include <cstdlib>
 #include <memory>
+#include <string>
 
+#include "absl/strings/str_cat.h"
+#include "absl/strings/str_replace.h"
 #include "absl/types/optional.h"
 #include "open_spiel/games/efg_game/efg_game_data.h"
 #include "open_spiel/spiel.h"
@@ -92,6 +95,26 @@ void EFGGameSimpleForkFromData() {
   // EFG games loaded directly via string cannot be properly deserialized
   // because there is no way to pass the data back vai the game string.
   testing::RandomSimTestNoSerialize(*game, 100);
+}
+
+struct ParseRejected {};
+
+void ThrowParseRejected(const std::string& error_msg) { throw ParseRejected(); }
+
+void EFGGameRejectsPlayerNumberOutOfRange() {
+  SetErrorHandler(ThrowParseRejected);
+  for (const char* player : {"0", "-1", "2", "99"}) {
+    std::string data = absl::StrReplaceAll(
+        GetSimpleForkEFGData(),
+        {{"\"ROOT\" 1 1", absl::StrCat("\"ROOT\" ", player, " 1")}});
+    bool rejected = false;
+    try {
+      LoadEFGGame(data);
+    } catch (const ParseRejected&) {
+      rejected = true;
+    }
+    SPIEL_CHECK_TRUE(rejected);
+  }
 }
 
 void EFGGameCommasFromFile() {
@@ -217,4 +240,5 @@ int main(int argc, char** argv) {
   open_spiel::efg_game::EFGGameSimTestsSignalingFromFile();
   open_spiel::efg_game::EFGGameSimTestsExtendedFromFile();
   open_spiel::efg_game::EFGGameSimpleForkFromData();
+  open_spiel::efg_game::EFGGameRejectsPlayerNumberOutOfRange();
 }
