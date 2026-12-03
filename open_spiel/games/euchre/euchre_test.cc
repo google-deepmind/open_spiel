@@ -192,6 +192,73 @@ void ResampleMovesDiscardTest() {
   }
 }
 
+// Other players know which card was turned up, but not whether the dealer
+// kept it until play resolves that uncertainty.
+void DiscardUpcardTest() {
+  auto hands = SuitHands();
+  std::swap(hands[kNorth], hands[kEast]);
+  auto before_discard = DealtState("euchre", kNorth, hands, kUpcard);
+  before_discard->ApplyAction(kClubsTrumpAction);  // East orders up.
+  before_discard->ApplyAction(kPlayWithPartnerAction);
+  SPIEL_CHECK_EQ(before_discard->CurrentPlayer(), kNorth);
+  const auto legal_discards = before_discard->LegalActions();
+  SPIEL_CHECK_EQ(legal_discards.size(), kNumTricks + 1);
+  std::vector<Action> expected_discards(hands[kNorth].begin(),
+                                       hands[kNorth].end());
+  expected_discards.push_back(kUpcard);
+  SPIEL_CHECK_EQ(legal_discards, expected_discards);
+
+  auto buried = before_discard->Child(kUpcard);
+  auto kept = before_discard->Child(hands[kNorth][0]);
+  SPIEL_CHECK_FALSE(AsEuchre(*buried).CardHolder()[kUpcard].has_value());
+  SPIEL_CHECK_TRUE(AsEuchre(*kept).CardHolder()[kUpcard] == kNorth);
+  SPIEL_CHECK_NE(buried->InformationStateString(kNorth),
+                 kept->InformationStateString(kNorth));
+  SPIEL_CHECK_NE(buried->InformationStateTensor(kNorth),
+                 kept->InformationStateTensor(kNorth));
+  SPIEL_CHECK_EQ(AsEuchre(*buried->ResampleFromInfostate(
+                     kNorth, UniformProbabilitySampler(0))).Discard(),
+                 kUpcard);
+  SPIEL_CHECK_EQ(AsEuchre(*kept->ResampleFromInfostate(
+                     kNorth, UniformProbabilitySampler(0))).Discard(),
+                 hands[kNorth][0]);
+
+  for (Player viewer : {kEast, kSouth, kWest}) {
+    SPIEL_CHECK_EQ(buried->InformationStateString(viewer),
+                   kept->InformationStateString(viewer));
+    SPIEL_CHECK_EQ(buried->InformationStateTensor(viewer),
+                   kept->InformationStateTensor(viewer));
+    // With no cards played, each possible original deal has six possible
+    // discards. One discards the up-card and five retain it.
+    for (double draw : {0.1, 0.2}) {
+      auto rng = [draw]() { return draw; };
+      auto from_buried = buried->ResampleFromInfostate(viewer, rng);
+      auto from_kept = kept->ResampleFromInfostate(viewer, rng);
+      SPIEL_CHECK_EQ(from_buried->History(), from_kept->History());
+      SPIEL_CHECK_EQ(AsEuchre(*from_buried).Discard() == kUpcard,
+                     draw < 1.0 / 6);
+    }
+  }
+
+  for (State* state : {buried.get(), kept.get()}) {
+    state->ApplyAction(hands[kEast][0]);  // East leads clubs.
+    while (state->CurrentPlayer() != kNorth) {
+      state->ApplyAction(state->LegalActions()[0]);
+    }
+    const auto actions = state->LegalActions();
+    if (state == kept.get()) {
+      SPIEL_CHECK_EQ(actions, std::vector<Action>{kUpcard});
+    } else {
+      SPIEL_CHECK_EQ(actions.size(), kNumTricks);
+    }
+    state->ApplyAction(actions[0]);
+    auto sample = state->ResampleFromInfostate(
+        kEast, UniformProbabilitySampler(0));
+    SPIEL_CHECK_EQ(AsEuchre(*sample).Discard() == kUpcard,
+                   state == buried.get());
+  }
+}
+
 // Every call is public and the bidding shows it: the dealer's first-round
 // acceptance reads "Pick up!" and a second-round call names its suit.
 void BiddingStringTest() {
@@ -494,6 +561,7 @@ int main(int argc, char** argv) {
   }
   open_spiel::euchre::ResampleMovesKittyTest(open_spiel::euchre::kKittySeed);
   open_spiel::euchre::ResampleMovesDiscardTest();
+  open_spiel::euchre::DiscardUpcardTest();
   open_spiel::euchre::BiddingStringTest();
   open_spiel::euchre::BiddingTensorTest();
   open_spiel::euchre::GoAloneTensorTest();

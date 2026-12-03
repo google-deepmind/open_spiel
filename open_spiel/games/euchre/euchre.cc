@@ -462,11 +462,11 @@ std::vector<Action> EuchreState::BiddingLegalActions() const {
 std::vector<Action> EuchreState::DiscardLegalActions() const {
   std::vector<Action> legal_actions;
   for (int card = 0; card < kNumCards; ++card) {
-    if (holder_[card] == current_player_ && card != upcard_) {
+    if (holder_[card] == current_player_) {
       legal_actions.push_back(card);
     }
   }
-  SPIEL_CHECK_EQ(legal_actions.size(), kNumTricks);
+  SPIEL_CHECK_EQ(legal_actions.size(), kNumTricks + 1);
   return legal_actions;
 }
 
@@ -629,7 +629,6 @@ void EuchreState::ApplyBiddingAction(int action) {
 
 void EuchreState::ApplyDiscardAction(int card) {
   SPIEL_CHECK_TRUE(holder_[card] == current_player_);
-  SPIEL_CHECK_NE(card, upcard_);
   discard_ = card;
   holder_[card] = std::nullopt;
   StartPlay();
@@ -894,16 +893,17 @@ class PlacementCounter {
 
 }  // namespace
 
-// Generates a new state consistent with player_id's information state, drawn
-// uniformly from the deals consistent with it. Known cards stay put: the
+// Samples uniformly from compatible deals and face-down discards in
+// player_id's information state. Known cards stay put: the
 // player's own original hand, the up-card, every card played (its player is
 // public) and, for the dealer, the dealer's own discard. Every other card is
 // unseen and is redistributed: into the other players' unplayed hands
 // (respecting the voids each showed by failing to follow suit) or into the
-// unseen pile, which holds the kitty and, for anyone but the dealer, the
-// dealer's face-down discard. Bidding, go-alone and play actions are public
-// and replayed verbatim; for a viewer other than the dealer the discard is
-// replaced by a card of the resampled pile.
+// unseen pile, which holds the kitty and can also hold the dealer's discard.
+// Bidding, go-alone and play actions are public and replayed verbatim. For a
+// viewer other than the dealer, the discard is resampled with the hidden deal.
+// An unplayed up-card may be in the dealer's hand or in the discard. Its
+// identity is always public.
 std::unique_ptr<State> EuchreState::ResampleFromInfostate(
     int player_id, std::function<double()> rng) const {
   SPIEL_CHECK_GE(player_id, 0);
@@ -964,9 +964,9 @@ std::unique_ptr<State> EuchreState::ResampleFromInfostate(
     }
   }
 
-  // Bin capacities: each other player's unplayed cards (excluding the
-  // up-card, which a dealer holding it holds publicly); the pile takes the
-  // rest.
+  // Bin capacities: each other player's unplayed cards, excluding the up-card.
+  // The pile takes the rest. When the up-card's location is hidden, the
+  // dealer's and the pile's capacities are recomputed below.
   Bins capacity{};
   for (int card = 0; card < kNumCards; ++card) {
     const Player holder = holder_[card].value_or(kInvalidPlayer);
@@ -987,11 +987,39 @@ std::unique_ptr<State> EuchreState::ResampleFromInfostate(
   for (int player = 0; player < kNumPlayers; ++player) {
     num_in_hands += capacity[player];
   }
+  const int kitty_size = kNumCards - kNumPlayers * kNumTricks - 1;
   capacity[kPile] = num_unseen - num_in_hands;
-  SPIEL_CHECK_EQ(capacity[kPile], (kNumCards - (kNumPlayers * kNumTricks) - 1) +
-                                      (discard_hidden ? 1 : 0));
 
   PlacementCounter counter(unseen_by_suit, void_in);
+  bool resampled_upcard_discard = false;
+  if (discard_hidden && !absl::c_linear_search(played_by[dealer_], upcard_)) {
+    // If the up-card was discarded, it is outside the unseen bins. If the
+    // dealer kept it, it occupies one unplayed hand slot and a different
+    // card must be chosen from the unseen pile as the discard.
+    Bins discarded = capacity;
+    discarded[dealer_] =
+        kNumTricks - static_cast<int>(played_by[dealer_].size());
+    discarded[kPile] = kitty_size;
+    Bins retained = discarded;
+    --retained[dealer_];
+    ++retained[kPile];
+
+    const int upcard_suit = static_cast<int>(CardSuit(upcard_, trump_suit_));
+    const double discarded_weight = counter.Count(0, discarded);
+    const double retained_weight =
+        retained[dealer_] >= 0 && !void_in[dealer_][upcard_suit]
+            ? counter.Count(0, retained) * retained[kPile]
+            : 0.0;
+    SPIEL_CHECK_GT(discarded_weight + retained_weight, 0.0);
+    // Weight placements by the number of compatible face-down discards.
+    resampled_upcard_discard =
+        retained_weight == 0.0 ||
+        (discarded_weight > 0.0 &&
+         rng() * (discarded_weight + retained_weight) < discarded_weight);
+    capacity = resampled_upcard_discard ? discarded : retained;
+  }
+  SPIEL_CHECK_EQ(capacity[kPile],
+                 kitty_size + (discard_hidden && !resampled_upcard_discard));
   SPIEL_CHECK_GT(counter.Count(0, capacity), 0.0);
   std::mt19937 shuffle_rng(
       static_cast<std::mt19937::result_type>(rng() * std::mt19937::max()));
@@ -1032,7 +1060,9 @@ std::unique_ptr<State> EuchreState::ResampleFromInfostate(
   }
 
   int resampled_discard = discard_;
-  if (discard_hidden) {
+  if (resampled_upcard_discard) {
+    resampled_discard = upcard_;
+  } else if (discard_hidden) {
     const std::vector<int>& pile = bin_cards[kPile];
     std::uniform_int_distribution<int> pick(0,
                                             static_cast<int>(pile.size()) - 1);
@@ -1055,7 +1085,7 @@ std::unique_ptr<State> EuchreState::ResampleFromInfostate(
           original[player].push_back(card);
         }
       }
-      if (player == dealer_ && discard_hidden) {
+      if (player == dealer_ && discard_hidden && resampled_discard != upcard_) {
         original[player].push_back(resampled_discard);
       }
     }
