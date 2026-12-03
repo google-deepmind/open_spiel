@@ -12,7 +12,7 @@ exports_files(["CMakeLists.txt"])
 
 cc_library(
     name = "checkers",
-    srcs = ["checkers.cc"],
+    srcs = ["checkers.cc", "checkers_three_move_ballots.cc"],
     hdrs = ["checkers.h"],
     copts = ["-fexceptions"],
     features = ["-use_header_modules"],

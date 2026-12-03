@@ -2,6 +2,7 @@
 
 add_library(open_spiel_games_checkers_checkers_objs OBJECT
   checkers.cc
+  checkers_three_move_ballots.cc
   checkers.h
 )
 target_link_libraries(open_spiel_games_checkers_checkers_objs PUBLIC
