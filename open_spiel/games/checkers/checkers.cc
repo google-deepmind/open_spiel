@@ -417,7 +417,7 @@ void CheckersState::DoApplyAction(Action action) {
   SPIEL_CHECK_EQ(hash, ZobristHash());
   position_hash_history_.push_back(hash);
 
-  if (LegalActions().empty()) {
+  if (!IsThreefoldRepetition() && LegalActions().empty()) {
     outcome_ = 1 - current_player_;
   }
 }

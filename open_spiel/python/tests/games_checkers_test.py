@@ -90,6 +90,22 @@ class GamesCheckersTest(parameterized.TestCase):
         state.undo_action(player, action)
         self.assertEqual(middle, state.get_multiple_jump_piece())
 
+    def test_repetition(self):
+        game = pyspiel.load_game("checkers")
+        state = game.new_initial_state('0...*......................................................8.....')
+        state.apply_action(state.to_action("c1d2"))
+        state.apply_action(state.to_action("d8c7"))
+        state.apply_action(state.to_action("d2c1"))
+        state.apply_action(state.to_action("c7d8"))
+        state.apply_action(state.to_action("c1d2"))
+        state.apply_action(state.to_action("d8c7"))
+        state.apply_action(state.to_action("d2c1"))
+        self.assertFalse(state.is_terminal())
+        state.apply_action(state.to_action("c7d8"))
+        self.assertTrue(state.is_terminal())
+        self.assertEqual(state.returns(), [0,0])
+
+
 if __name__ == "__main__":
   np.random.seed(87375711)
   absltest.main()
