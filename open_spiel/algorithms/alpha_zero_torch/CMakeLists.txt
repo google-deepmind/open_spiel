@@ -30,12 +30,22 @@ add_test(torch_vpnet_test torch_vpnet_test)
 # Torch examples in ../../examples, which have no BUILD target either.
 add_executable(alpha_zero_torch_example
   ../../examples/alpha_zero_torch_example.cc)
-target_link_libraries(alpha_zero_torch_example PRIVATE alpha_zero_torch)
+target_link_libraries(alpha_zero_torch_example PRIVATE
+  alpha_zero_torch absl::flags absl::flags_parse)
 
 add_executable(alpha_zero_torch_game_example
   ../../examples/alpha_zero_torch_game_example.cc)
-target_link_libraries(alpha_zero_torch_game_example PRIVATE alpha_zero_torch)
+target_link_libraries(alpha_zero_torch_game_example PRIVATE
+  alpha_zero_torch absl::flags absl::flags_parse)
 
 add_executable(dqn_torch_example ../../examples/dqn_torch_example.cc)
 target_link_libraries(dqn_torch_example PRIVATE
-  open_spiel_full open_spiel::algorithms::dqn_torch::dqn)
+  open_spiel_full open_spiel::algorithms::dqn_torch::dqn
+  absl::flags absl::flags_parse)
+
+foreach(example IN ITEMS alpha_zero_torch_example alpha_zero_torch_game_example
+                         dqn_torch_example)
+  add_test(NAME ${example}_help_test COMMAND ${example} --helpfull)
+  set_tests_properties(${example}_help_test PROPERTIES
+    PASS_REGULAR_EXPRESSION "Flags from .*${example}[.]cc:")
+endforeach()
