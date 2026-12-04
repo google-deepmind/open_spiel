@@ -48,6 +48,7 @@
 #include "open_spiel/python/pybind11/games_blackjack.h"
 #include "open_spiel/python/pybind11/games_bridge.h"
 #include "open_spiel/python/pybind11/games_catch.h"
+#include "open_spiel/python/pybind11/games_checkers.h"
 #include "open_spiel/python/pybind11/games_chess.h"
 #include "open_spiel/python/pybind11/games_colored_trails.h"
 #include "open_spiel/python/pybind11/games_connect_four.h"
@@ -853,6 +854,7 @@ PYBIND11_MODULE(pyspiel, m) {
   init_pyspiel_games_blackjack(m);
   init_pyspiel_games_bridge(m);
   init_pyspiel_games_catch(m);
+  init_pyspiel_games_checkers(m);
   init_pyspiel_games_chess(m);
   init_pyspiel_games_crazyhouse(m);
   init_pyspiel_games_crossword(m);

@@ -214,6 +214,17 @@ pybind_library(
 )
 
 pybind_library(
+    name = "games_checkers",
+    srcs = ["games_checkers.cc"],
+    hdrs = ["games_checkers.h"],
+    deps = [
+        ":pybind11",
+        "//open_spiel",
+        "//open_spiel/games/checkers",
+    ],
+)
+
+pybind_library(
     name = "games_chess",
     srcs = ["games_chess.cc"],
     hdrs = ["games_chess.h"],
@@ -621,6 +632,7 @@ pybind_extension(
         ":games_blackjack",
         ":games_bridge",
         ":games_catch",
+        ":games_checkers",
         ":games_chess",
         ":games_colored_trails",
         ":games_connect_four",

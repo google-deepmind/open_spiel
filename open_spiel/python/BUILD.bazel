@@ -254,6 +254,19 @@ py_test(
 )
 
 py_test(
+    name = "games_checkers_test",
+    srcs = ["tests/games_checkers_test.py"],
+    deps = [
+        "//open_spiel/python/pybind11:pyspiel",
+        "//open_spiel/python/utils:file_utils",
+        "@py_deps//absl/flags",
+        "@py_deps//absl/testing:absltest",
+        "@py_deps//absl/testing:parameterized",
+        "@py_deps//numpy",
+    ],
+)
+
+py_test(
     name = "games_chess_test",
     srcs = ["tests/games_chess_test.py"],
     args = ["--chess960_fens_file=open_spiel/games/chess/chess960_starting_positions.txt"],

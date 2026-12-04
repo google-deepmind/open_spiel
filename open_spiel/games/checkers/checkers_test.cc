@@ -145,6 +145,69 @@ void MoveShouldEndAfterPieceCrownedTest() {
   SPIEL_CHECK_EQ(cstate->CurrentPlayer(), 1);
 }
 
+// Sending a string to NewInitialState shoudl work just like
+// calling NewInitialState() and SetCustomBoard
+void CustomInitial() {
+  std::shared_ptr<const Game> game = LoadGame("checkers");
+  std::unique_ptr<State> state = game->NewInitialState(
+      "0...8........................+...........+.......................");
+  CheckersState* cstate = static_cast<CheckersState*>(state.get());
+  std::vector<Action> legal_actions = cstate->LegalActions();
+  cstate->ApplyAction(legal_actions[0]);
+  SPIEL_CHECK_EQ(cstate->BoardAt(1, 4), CellState::kWhiteKing);
+}
+
+void ThreeMoveBallotTest() {
+  auto game = LoadGame("checkers(three_move_ballot=true)");
+  auto state = game->NewInitialState();
+
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), kChancePlayerId);
+
+  const auto outcomes = state->ChanceOutcomes();
+  SPIEL_CHECK_EQ(outcomes.size(), game->MaxChanceOutcomes());
+
+  double total_probability = 0;
+  for (const auto& [action, probability] : outcomes) {
+    total_probability += probability;
+
+    auto test_state = game->NewInitialState();
+    test_state->ApplyAction(action);
+
+    SPIEL_CHECK_EQ(test_state->CurrentPlayer(), 1);
+    SPIEL_CHECK_FALSE(test_state->IsChanceNode());
+    SPIEL_CHECK_FALSE(test_state->IsTerminal());
+    SPIEL_CHECK_FALSE(test_state->LegalActions().empty());
+  }
+
+  SPIEL_CHECK_FLOAT_EQ(total_probability, 1.0);
+}
+
+void UndoTest() {
+  auto game = LoadGame("checkers");
+  auto base_state = game->NewInitialState();
+  CheckersState* state = static_cast<CheckersState*>(base_state.get());
+  state->ApplyAction(state->StringToAction("c3d4"));
+  state->ApplyAction(state->StringToAction("b6a5"));
+  state->ApplyAction(state->StringToAction("b2c3"));
+  state->ApplyAction(state->StringToAction("h6g5"));
+  state->ApplyAction(state->StringToAction("d4e5"));
+  // take hash here, just before double jump
+  auto player = state->CurrentPlayer();
+  auto hash = state->GetZobristHash();
+  auto jump1 = state->StringToAction("f6d4");
+  state->ApplyAction(jump1);
+  SPIEL_CHECK_EQ(state->GetZobristHash(), state->ZobristHash());
+  // middle
+  auto mjp = state->GetMultipleJumpPiece();
+  auto jump2 = state->StringToAction("d4b2");
+  state->ApplyAction(jump2);
+  SPIEL_CHECK_EQ(state->GetMultipleJumpPiece(), kNoMultipleJumpsPossible);
+  state->UndoAction(player, jump2);
+  SPIEL_CHECK_EQ(state->GetMultipleJumpPiece(), mjp);
+  state->UndoAction(player, jump1);
+  SPIEL_CHECK_EQ(state->GetZobristHash(), hash);
+}
+
 }  // namespace
 }  // namespace checkers
 }  // namespace open_spiel
@@ -156,4 +219,7 @@ int main(int argc, char** argv) {
   open_spiel::checkers::MultipleJumpTest();
   open_spiel::checkers::CrownedPieceCanMoveBackwardsTest();
   open_spiel::checkers::MoveShouldEndAfterPieceCrownedTest();
+  open_spiel::checkers::CustomInitial();
+  open_spiel::checkers::ThreeMoveBallotTest();
+  open_spiel::checkers::UndoTest();
 }

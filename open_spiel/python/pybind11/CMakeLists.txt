@@ -283,6 +283,25 @@ if(OPEN_SPIEL_BUILD_WITH_PYTHON)
 endif()
 
 if(OPEN_SPIEL_BUILD_WITH_PYTHON)
+  add_library(open_spiel_python_pybind11_games_checkers_objs OBJECT
+    games_checkers.cc
+    games_checkers.h
+  )
+  target_link_libraries(open_spiel_python_pybind11_games_checkers_objs PUBLIC
+    open_spiel::python::pybind11::pybind11
+    open_spiel::open_spiel
+    open_spiel::games::checkers::checkers
+    open_spiel_ext::pybind11
+  )
+  add_library(open_spiel_python_pybind11_games_checkers INTERFACE)
+  target_link_libraries(open_spiel_python_pybind11_games_checkers INTERFACE
+    open_spiel_python_pybind11_games_checkers_objs
+    $<TARGET_OBJECTS:open_spiel_python_pybind11_games_checkers_objs>
+  )
+  add_library(open_spiel::python::pybind11::games_checkers ALIAS open_spiel_python_pybind11_games_checkers)
+endif()
+
+if(OPEN_SPIEL_BUILD_WITH_PYTHON)
   add_library(open_spiel_python_pybind11_games_chess_objs OBJECT
     games_chess.cc
     games_chess.h
@@ -914,6 +933,7 @@ if(OPEN_SPIEL_BUILD_WITH_PYTHON)
     open_spiel::python::pybind11::games_blackjack
     open_spiel::python::pybind11::games_bridge
     open_spiel::python::pybind11::games_catch
+    open_spiel::python::pybind11::games_checkers
     open_spiel::python::pybind11::games_chess
     open_spiel::python::pybind11::games_colored_trails
     open_spiel::python::pybind11::games_connect_four
