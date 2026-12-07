@@ -6,7 +6,7 @@ GameType.information = Information.PERFECT_INFORMATION
 GameType.long_name = "RoRo Pricing"
 GameType.max_num_players = 2
 GameType.min_num_players = 2
-GameType.parameter_specification = ["frequency_sensitivity", "num_saa_draws", "outside_option_utility", "price_sensitivity", "random_seed", "road_base_utility", "road_frequency_cost", "road_frequency_max", "road_frequency_min", "road_frequency_step", "road_marginal_cost", "road_price_max", "road_price_min", "road_price_step", "roro_base_utility", "roro_frequency_cost", "roro_frequency_max", "roro_frequency_min", "roro_frequency_step", "roro_marginal_cost", "roro_price_max", "roro_price_min", "roro_price_step", "shock_stddev", "total_market_demand"]
+GameType.parameter_specification = ["asc_roro", "beta_price_road", "beta_price_roro", "beta_time_road", "beta_time_roro", "explicit_betas", "frequency_sensitivity", "num_saa_draws", "outside_option_utility", "price_sensitivity", "random_seed", "road_base_utility", "road_frequency_cost", "road_frequency_max", "road_frequency_min", "road_frequency_step", "road_marginal_cost", "road_price_max", "road_price_min", "road_price_step", "road_transit_time", "road_waiting_coeff", "roro_base_utility", "roro_frequency_cost", "roro_frequency_max", "roro_frequency_min", "roro_frequency_step", "roro_marginal_cost", "roro_price_max", "roro_price_min", "roro_price_step", "roro_transit_time", "roro_waiting_coeff", "shock_stddev", "total_market_demand"]
 GameType.provides_information_state_string = True
 GameType.provides_information_state_tensor = False
 GameType.provides_observation_string = True
@@ -19,7 +19,7 @@ GameType.utility = Utility.GENERAL_SUM
 NumDistinctActions() = 9
 PolicyTensorShape() = [9]
 MaxChanceOutcomes() = 0
-GetParameters() = {num_saa_draws=1}
+GetParameters() = {num_saa_draws=1,random_seed=7}
 NumPlayers() = 2
 MinUtility() = -5150.0
 MaxUtility() = 5150.0
@@ -75,16 +75,16 @@ action: 6
 # Current player: Terminal
 # P0 (RoRo operator): price=40.000, frequency=2.000
 # P1 (Road operator): price=60.000, frequency=1.000
-# Returns: [1785.595, 651.222]
+# Returns: [163.634, 106.083]
 IsTerminal() = True
 History() = [4, 6]
 HistoryString() = "4, 6"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = -4
-InformationStateString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
-InformationStateString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
-ObservationString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
-ObservationString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
-Rewards() = [1785.6, 651.222]
-Returns() = [1785.6, 651.222]
+InformationStateString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [163.634, 106.083]"
+InformationStateString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [163.634, 106.083]"
+ObservationString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [163.634, 106.083]"
+ObservationString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [163.634, 106.083]"
+Rewards() = [163.634, 106.083]
+Returns() = [163.634, 106.083]
