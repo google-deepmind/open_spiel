@@ -1,0 +1,90 @@
+game: roro_pricing
+
+GameType.chance_mode = ChanceMode.DETERMINISTIC
+GameType.dynamics = Dynamics.SEQUENTIAL
+GameType.information = Information.PERFECT_INFORMATION
+GameType.long_name = "RoRo Pricing"
+GameType.max_num_players = 2
+GameType.min_num_players = 2
+GameType.parameter_specification = ["frequency_sensitivity", "num_saa_draws", "outside_option_utility", "price_sensitivity", "random_seed", "road_base_utility", "road_frequency_cost", "road_frequency_max", "road_frequency_min", "road_frequency_step", "road_marginal_cost", "road_price_max", "road_price_min", "road_price_step", "roro_base_utility", "roro_frequency_cost", "roro_frequency_max", "roro_frequency_min", "roro_frequency_step", "roro_marginal_cost", "roro_price_max", "roro_price_min", "roro_price_step", "shock_stddev", "total_market_demand"]
+GameType.provides_information_state_string = True
+GameType.provides_information_state_tensor = False
+GameType.provides_observation_string = True
+GameType.provides_observation_tensor = False
+GameType.provides_factored_observation_string = False
+GameType.reward_model = RewardModel.TERMINAL
+GameType.short_name = "roro_pricing"
+GameType.utility = Utility.GENERAL_SUM
+
+NumDistinctActions() = 9
+PolicyTensorShape() = [9]
+MaxChanceOutcomes() = 0
+GetParameters() = {num_saa_draws=1}
+NumPlayers() = 2
+MinUtility() = -5150.0
+MaxUtility() = 5150.0
+UtilitySum() = None
+MaxGameLength() = 2
+ToString() = "roro_pricing()"
+
+# State 0
+# Current player: RoRo operator
+# P0 (RoRo operator): pending
+# P1 (Road operator): pending
+IsTerminal() = False
+History() = []
+HistoryString() = ""
+IsChanceNode() = False
+IsSimultaneousNode() = False
+CurrentPlayer() = 0
+InformationStateString(0) = "Current player: RoRo operator\nP0 (RoRo operator): pending\nP1 (Road operator): pending"
+InformationStateString(1) = "Current player: RoRo operator\nP0 (RoRo operator): pending\nP1 (Road operator): pending"
+ObservationString(0) = "Current player: RoRo operator\nP0 (RoRo operator): pending\nP1 (Road operator): pending"
+ObservationString(1) = "Current player: RoRo operator\nP0 (RoRo operator): pending\nP1 (Road operator): pending"
+Rewards() = [0, 0]
+Returns() = [0, 0]
+LegalActions() = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+StringLegalActions() = ["RoRo operator -> price=20.000, frequency=1.000", "RoRo operator -> price=20.000, frequency=2.000", "RoRo operator -> price=20.000, frequency=3.000", "RoRo operator -> price=40.000, frequency=1.000", "RoRo operator -> price=40.000, frequency=2.000", "RoRo operator -> price=40.000, frequency=3.000", "RoRo operator -> price=60.000, frequency=1.000", "RoRo operator -> price=60.000, frequency=2.000", "RoRo operator -> price=60.000, frequency=3.000"]
+
+# Apply action "RoRo operator -> price=40.000, frequency=2.000"
+action: 4
+
+# State 1
+# Current player: Road operator
+# P0 (RoRo operator): price=40.000, frequency=2.000
+# P1 (Road operator): pending
+IsTerminal() = False
+History() = [4]
+HistoryString() = "4"
+IsChanceNode() = False
+IsSimultaneousNode() = False
+CurrentPlayer() = 1
+InformationStateString(0) = "Current player: Road operator\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): pending"
+InformationStateString(1) = "Current player: Road operator\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): pending"
+ObservationString(0) = "Current player: Road operator\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): pending"
+ObservationString(1) = "Current player: Road operator\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): pending"
+Rewards() = [0, 0]
+Returns() = [0, 0]
+LegalActions() = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+StringLegalActions() = ["Road operator -> price=20.000, frequency=1.000", "Road operator -> price=20.000, frequency=2.000", "Road operator -> price=20.000, frequency=3.000", "Road operator -> price=40.000, frequency=1.000", "Road operator -> price=40.000, frequency=2.000", "Road operator -> price=40.000, frequency=3.000", "Road operator -> price=60.000, frequency=1.000", "Road operator -> price=60.000, frequency=2.000", "Road operator -> price=60.000, frequency=3.000"]
+
+# Apply action "Road operator -> price=60.000, frequency=1.000"
+action: 6
+
+# State 2
+# Current player: Terminal
+# P0 (RoRo operator): price=40.000, frequency=2.000
+# P1 (Road operator): price=60.000, frequency=1.000
+# Returns: [1785.595, 651.222]
+IsTerminal() = True
+History() = [4, 6]
+HistoryString() = "4, 6"
+IsChanceNode() = False
+IsSimultaneousNode() = False
+CurrentPlayer() = -4
+InformationStateString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
+InformationStateString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
+ObservationString(0) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
+ObservationString(1) = "Current player: Terminal\nP0 (RoRo operator): price=40.000, frequency=2.000\nP1 (Road operator): price=60.000, frequency=1.000\nReturns: [1785.595, 651.222]"
+Rewards() = [1785.6, 651.222]
+Returns() = [1785.6, 651.222]
