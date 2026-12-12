@@ -17,6 +17,7 @@ from absl.testing import absltest
 import numpy as np
 
 from open_spiel.python import rl_environment
+from open_spiel.python.algorithms import jpsro
 from open_spiel.python.algorithms.tabular_multiagent_qlearner import CorrelatedEqSolver
 from open_spiel.python.algorithms.tabular_multiagent_qlearner import MultiagentQLearner
 from open_spiel.python.algorithms.tabular_multiagent_qlearner import StackelbergEqSolver
@@ -160,6 +161,25 @@ class MultiagentQTest(absltest.TestCase):
           ground_truth_values, learner0_values, decimal=4)
       np.testing.assert_array_almost_equal(
           ground_truth_values, learner1_values, decimal=4)
+
+  def test_correlated_eq_solver_ce_vs_cce(self):
+    # Moulin & Vial (1978): the maximum Gini CCE of this game is not a CE.
+    payoffs = np.array([
+        [[3., 1., 0.], [0., 0., 4.], [1., 2., 3.]],
+        [[3., 0., 1.], [1., 0., 2.], [0., 4., 3.]],
+    ])
+    repeats = [np.ones([3], dtype=np.int32)] * 2
+    for is_cce, solver in [(False, jpsro._mgce), (True, jpsro._mgcce)]:
+      with self.subTest(is_cce=is_cce):
+        expected_dist, _ = solver(payoffs, repeats, ignore_repeats=True)
+        mixtures, values = CorrelatedEqSolver(is_cce=is_cce)(payoffs)
+        np.testing.assert_array_almost_equal(
+            values, [np.sum(payoffs[n] * expected_dist) for n in range(2)],
+            decimal=4)
+        np.testing.assert_array_almost_equal(
+            mixtures[0], expected_dist.sum(axis=1), decimal=4)
+        np.testing.assert_array_almost_equal(
+            mixtures[1], expected_dist.sum(axis=0), decimal=4)
 
 
 if __name__ == "__main__":
