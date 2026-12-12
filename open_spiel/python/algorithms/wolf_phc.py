@@ -81,6 +81,8 @@ class WoLFPHC(rl_agent.AbstractAgent):
     self._q_values = collections.defaultdict(valuedict)
     self._state_counters = valuedict()
     self._prev_info_state = None
+    self._prev_action = None
+    self._prev_legal_actions = None
     self._last_loss_value = None
     self._cur_delta_value = self._delta_l.value
 
@@ -186,37 +188,43 @@ class WoLFPHC(rl_agent.AbstractAgent):
       self._q_values[self._prev_info_state][self._prev_action] += (
           self._step_size.value * self._last_loss_value)
 
-      self._state_counters[info_state] += 1
-      for action_ in legal_actions:
-        self._avg_policy[info_state][action_] = (
-            self._avg_policy[info_state][action_] +
-            1 / self._state_counters[info_state] * (
-                self._cur_policy[info_state][action_] -
-                self._avg_policy[info_state][action_]))
+      # The average and current policies are updated at the state where the
+      # action was taken, as in Table 2 of Bowling & Veloso (2002).
+      prev_info_state = self._prev_info_state
+      prev_legal_actions = self._prev_legal_actions
+      self._state_counters[prev_info_state] += 1
+      for action_ in prev_legal_actions:
+        self._avg_policy[prev_info_state][action_] = (
+            self._avg_policy[prev_info_state][action_] +
+            1 / self._state_counters[prev_info_state] * (
+                self._cur_policy[prev_info_state][action_] -
+                self._avg_policy[prev_info_state][action_]))
 
       assert self._delta_l.value > self._delta_w.value
       cur_policy_value = sum([
-          self._cur_policy[info_state][action] *
-          self._q_values[info_state][action] for action in legal_actions
+          self._cur_policy[prev_info_state][action] *
+          self._q_values[prev_info_state][action]
+          for action in prev_legal_actions
       ])
       avg_policy_value = sum([
-          self._avg_policy[info_state][action] *
-          self._q_values[info_state][action] for action in legal_actions
+          self._avg_policy[prev_info_state][action] *
+          self._q_values[prev_info_state][action]
+          for action in prev_legal_actions
       ])
       if cur_policy_value > avg_policy_value:
         self._cur_delta_value = self._delta_w.value
       else:
         self._cur_delta_value = self._delta_l.value
 
-      if not time_step.last():
-        self._hill_climbing(info_state, legal_actions)
+      self._hill_climbing(prev_info_state, prev_legal_actions)
 
-        # Decay epsilon, if necessary.
-        self._epsilon = self._epsilon_schedule.step()
-        self._delta_l.step()
-        self._delta_w.step()
-        self._step_size.step()
-      else:  # prepare for the next episode.
+      # Decay epsilon, if necessary.
+      self._epsilon = self._epsilon_schedule.step()
+      self._delta_l.step()
+      self._delta_w.step()
+      self._step_size.step()
+
+      if time_step.last():  # prepare for the next episode.
         self._prev_info_state = None
         return
 
@@ -224,6 +232,7 @@ class WoLFPHC(rl_agent.AbstractAgent):
     if not is_evaluation:
       self._prev_info_state = info_state
       self._prev_action = action
+      self._prev_legal_actions = legal_actions
     return rl_agent.StepOutput(action=action, probs=probs)
 
   @property
