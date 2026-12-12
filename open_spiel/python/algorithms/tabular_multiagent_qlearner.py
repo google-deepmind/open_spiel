@@ -28,6 +28,7 @@ import numpy as np
 
 from open_spiel.python import rl_agent
 from open_spiel.python import rl_tools
+from open_spiel.python.algorithms.jpsro import _mgce
 from open_spiel.python.algorithms.jpsro import _mgcce
 from open_spiel.python.algorithms.stackelberg_lp import solve_stackelberg
 import pyspiel
@@ -114,7 +115,7 @@ class CorrelatedEqSolver(JointActionSolver):
             payoffs_array,
             [np.ones([ns], dtype=np.int32) for ns in num_strategies_per_player],
             ignore_repeats=True)
-        if self._is_cce else _mgcce(
+        if self._is_cce else _mgce(
             payoffs_array,
             [np.ones([ns], dtype=np.int32) for ns in num_strategies_per_player],
             ignore_repeats=True))
