@@ -79,6 +79,29 @@ class GamesUniversalPokerTest(absltest.TestCase):
     self.assertEqual(state_struct.odds[1], state_struct.odds[3])
     self.assertEqual(state_struct.odds[1], 0.0)
 
+  def test_short_all_in_min_raise_and_reopening(self):
+    # Regression test for
+    # https://github.com/google-deepmind/open_spiel/issues/1689
+    game = pyspiel.load_game(
+        "universal_poker(betting=nolimit,numPlayers=3,numRounds=4,"
+        "blind=50 100 0,firstPlayer=3 1 1 1,numSuits=4,numRanks=13,"
+        "numHoleCards=2,numBoardCards=0 3 1 1,stack=250 10000 10000,"
+        "bettingAbstraction=fullgame)")
+    state = game.new_initial_state()
+    while state.is_chance_node():
+      state.apply_action(state.legal_actions()[0])
+    self.assertEqual(state.current_player(), 2)
+    state.apply_action(200)  # P2 raises to 200: a full raise of 100.
+    self.assertEqual(state.current_player(), 0)
+    state.apply_action(250)  # P0 goes all-in: a short raise of 50.
+    # P1 has not acted yet and may raise, by at least the last full raise.
+    self.assertEqual(state.current_player(), 1)
+    self.assertEqual(state.legal_actions(), [0, 1] + list(range(350, 10001)))
+    state.apply_action(1)  # P1 calls.
+    # P2 already acted and only faces a short all-in: fold or call.
+    self.assertEqual(state.current_player(), 2)
+    self.assertEqual(state.legal_actions(), [0, 1])
+
   def test_random_game(self):
     game = pyspiel.load_game("universal_poker")
     state = game.new_initial_state()

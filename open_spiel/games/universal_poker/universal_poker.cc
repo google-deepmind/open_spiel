@@ -17,6 +17,7 @@
 #include <sys/types.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -905,7 +906,7 @@ std::vector<Action> UniversalPokerState::LegalActions() const {
     }
     int32_t min_bet_size = 0;
     int32_t max_bet_size = 0;
-    if (acpc_state_.RaiseIsValid(&min_bet_size, &max_bet_size)) {
+    if (RaiseIsValid(&min_bet_size, &max_bet_size)) {
       const int original_size = legal_actions.size();
       legal_actions.resize(original_size + max_bet_size - min_bet_size + 1);
       std::iota(legal_actions.begin() + original_size, legal_actions.end(),
@@ -932,6 +933,104 @@ int UniversalPokerState::AllInSize() const {
   int32_t all_in_size;
   acpc_state_.RaiseIsValid(&unused_min_bet_size, &all_in_size);
   return all_in_size;
+}
+
+bool UniversalPokerState::RaiseIsValid(int32_t *min_raise_to,
+                                       int32_t *max_raise_to) const {
+  // ACPC enforces the structural constraints: the maximum number of raises per
+  // round, the size of its action buffer, and that somebody is left to call.
+  // Its minimum raise-to is also the floor that ACPCState::DoAction() enforces,
+  // so the bounds computed below must never be more permissive than ACPC's.
+  int32_t acpc_min_raise_to = 0;
+  int32_t acpc_max_raise_to = 0;
+  if (!acpc_state_.RaiseIsValid(&acpc_min_raise_to, &acpc_max_raise_to)) {
+    return false;
+  }
+  if (acpc_game_->IsLimitGame()) {
+    *min_raise_to = acpc_min_raise_to;
+    *max_raise_to = acpc_max_raise_to;
+    return true;
+  }
+
+  // ACPC tracks the minimum raise-to as an absolute amount that only moves when
+  // a raise exceeds it. After a short all-in (a raise by less than the last
+  // full raise) that threshold ends up below "current bet + last full raise",
+  // and ACPC also lets a player who already acted raise again. Both are wrong
+  // under standard no-limit rules (Poker TDA rules 44 and 45), so the betting
+  // of the current round is replayed here with the following semantics, which
+  // match PokerKit:
+  //  * The minimum raise is the largest bet or raise of the round, measured as
+  //    an increase over the previous bet, and at least the big blind.
+  //  * A raise by at least the last full raise is itself a full raise and
+  //    re-opens the betting to everyone. A smaller (all-in) raise does not
+  //    re-open the betting to a player who has already acted since the last
+  //    full raise, unless the short all-ins since then add up to a full raise.
+  //  * A player facing an increase smaller than the last full raise may not
+  //    raise.
+  const project_acpc_server::Game &game = acpc_game_->Game();
+  const project_acpc_server::State &state = acpc_state_.raw_state();
+  const int round = state.round;
+  const int player = acpc_state_.CurrentPlayer();
+
+  int32_t max_blind = 0;
+  for (int p = 0; p < game.numPlayers; ++p) {
+    max_blind = std::max(max_blind, game.blind[p]);
+  }
+  // The minimum opening bet is the big blind, or one chip without blinds (as
+  // in ACPC).
+  const int32_t min_bet = std::max<int32_t>(1, max_blind);
+
+  // The bet everybody had to match when this round started: the last raise of
+  // an earlier round, or else the largest blind.
+  int32_t max_spent = max_blind;
+  for (int r = 0; r < round; ++r) {
+    for (int i = 0; i < state.numActions[r]; ++i) {
+      if (state.action[r][i].type == project_acpc_server::a_raise) {
+        max_spent = state.action[r][i].size;
+      }
+    }
+  }
+
+  int32_t last_full_raise = 0;
+  int32_t short_all_in_total = 0;
+  std::array<bool, MAX_PLAYERS> acted{};
+  for (int i = 0; i < state.numActions[round]; ++i) {
+    const project_acpc_server::Action &action = state.action[round][i];
+    const int actor = state.actingPlayer[round][i];
+    if (action.type == project_acpc_server::a_raise) {
+      const int32_t increment = action.size - max_spent;
+      if (increment >= last_full_raise) {
+        // A full bet or raise: everybody gets to act again.
+        acted.fill(false);
+        last_full_raise = increment;
+      }
+      if (action.size >= game.stack[actor]) {
+        short_all_in_total += increment;
+        if (short_all_in_total >= last_full_raise) short_all_in_total = 0;
+      } else {
+        short_all_in_total = 0;
+      }
+      max_spent = action.size;
+    }
+    acted[actor] = true;
+  }
+  SPIEL_DCHECK_EQ(max_spent, state.maxSpent);
+
+  const int32_t to_call = state.maxSpent - state.spent[player];
+  if (last_full_raise > 0 && to_call < last_full_raise) return false;
+  if (acted[player] && short_all_in_total > 0) return false;
+
+  *min_raise_to = state.maxSpent + std::max(last_full_raise, min_bet);
+  *max_raise_to = game.stack[player];
+  if (*min_raise_to > *max_raise_to) {
+    // The player cannot afford a full raise: the only raise is the all-in, and
+    // only if that still increases the bet.
+    if (*max_raise_to <= state.maxSpent) return false;
+    *min_raise_to = *max_raise_to;
+  }
+  SPIEL_DCHECK_GE(*min_raise_to, acpc_min_raise_to);
+  SPIEL_DCHECK_LE(*max_raise_to, acpc_max_raise_to);
+  return true;
 }
 
 uint8_t UniversalPokerState::ChanceOutcomeToCard(Action outcome) const {
@@ -1572,6 +1671,22 @@ void UniversalPokerState::ApplyChoiceAction(StateActionType action_type,
     size = 0;
   }
 
+  // ACPC only checks its own (too permissive) minimum raise, so enforce the
+  // re-opening rules here as well.
+  if ((action_type == ACTION_BET || action_type == ACTION_ALL_IN) &&
+      !acpc_game_->IsLimitGame()) {
+    int32_t min_raise_to = 0;
+    int32_t max_raise_to = 0;
+    SPIEL_CHECK_TRUE_WSI(RaiseIsValid(&min_raise_to, &max_raise_to),
+                         "The current player is not allowed to raise.", *game_,
+                         *this);
+    SPIEL_CHECK_TRUE_WSI(
+        size >= min_raise_to && size <= max_raise_to,
+        absl::StrCat("Raise to ", size, " is outside the legal range [",
+                     min_raise_to, ", ", max_raise_to, "]."),
+        *game_, *this);
+  }
+
   actionSequence_ += (char)actions[action_type];
 
   // Note: call actions all have size '0', which means that the
@@ -1633,7 +1748,7 @@ void UniversalPokerState::_CalculateActionsAndNodeType() {
     int potSize = 0;
     int allInSize = 0;
     // We have to call this as this sets potSize and allInSize_.
-    bool valid_to_raise = acpc_state_.RaiseIsValid(&potSize, &allInSize);
+    bool valid_to_raise = RaiseIsValid(&potSize, &allInSize);
     if (betting_abstraction_ == BettingAbstraction::kFC) return;
     if (valid_to_raise) {
       if (acpc_game_->IsLimitGame()) {

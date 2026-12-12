@@ -514,6 +514,232 @@ void FullNLBettingTest4() {
       "r1200r1300r1400r1500r1600r1700r1800r1900c:2c|3c/4c"));
 }
 
+// Checks that `legal_actions` is exactly fold, call, and every raise-to size in
+// [min_raise_to, max_raise_to].
+void CheckFoldCallAndRaiseRange(const std::vector<Action>& legal_actions,
+                                int min_raise_to, int max_raise_to) {
+  SPIEL_CHECK_EQ(legal_actions.size(), 2 + max_raise_to - min_raise_to + 1);
+  SPIEL_CHECK_EQ(legal_actions[0], 0);
+  SPIEL_CHECK_EQ(legal_actions[1], 1);
+  SPIEL_CHECK_FALSE(absl::c_binary_search(legal_actions, min_raise_to - 1));
+  for (int i = min_raise_to; i <= max_raise_to; ++i)
+    SPIEL_CHECK_TRUE(absl::c_binary_search(legal_actions, i));
+  SPIEL_CHECK_FALSE(absl::c_binary_search(legal_actions, max_raise_to + 1));
+}
+
+// Regression test for https://github.com/google-deepmind/open_spiel/issues/1689
+// A short all-in (a raise by less than the last full raise) must leave the
+// minimum raise at the last full raise, and must not re-open the betting to a
+// player who has already acted.
+void FullNLBettingShortAllInTest() {
+  std::shared_ptr<const Game> game = LoadGame(
+      "universal_poker(betting=nolimit,"
+      "numPlayers=3,"
+      "numRounds=4,"
+      "blind=50 100 0,"
+      "firstPlayer=3 1 1 1,"
+      "numSuits=4,"
+      "numRanks=13,"
+      "numHoleCards=2,"
+      "numBoardCards=0 3 1 1,"
+      "stack=250 10000 10000,"
+      "bettingAbstraction=fullgame)");
+  std::unique_ptr<State> state = game->NewInitialState();
+  while (state->IsChanceNode()) state->ApplyAction(state->LegalActions()[0]);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  state->ApplyAction(200);  // P2 raises to 200: a full raise of 100.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  // P0 is short: the only raise available is the all-in for 250.
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1, 250}));
+  state->ApplyAction(250);  // P0 goes all-in: a short raise of 50.
+
+  // P1 has not acted yet, so it may raise. The minimum raise-to is the all-in
+  // plus the last full raise (250 + 100 = 350), not 300.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 350, 10000);
+
+  // If P1 re-raises, P2 faces a full raise again and may re-raise by at least
+  // 100 on top of 350.
+  std::unique_ptr<State> reraise_state = state->Clone();
+  reraise_state->ApplyAction(350);
+  SPIEL_CHECK_EQ(reraise_state->CurrentPlayer(), 2);
+  CheckFoldCallAndRaiseRange(reraise_state->LegalActions(), 450, 10000);
+
+  // If P1 only calls, P2 has already acted and faces only the short all-in of
+  // 50 < 100: it may fold or call, but not raise.
+  state->ApplyAction(1);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1}));
+  state->ApplyAction(1);
+  SPIEL_CHECK_TRUE(state->IsChanceNode());  // Betting round over, deal flop.
+  SPIEL_CHECK_TRUE(absl::StrContains(state->ToString(), "STATE:0:r200r250cc"));
+}
+
+// A short all-in as the first raise of the round: the minimum raise-to for the
+// following players is the all-in plus the big blind (132 + 100), not 200.
+void FullNLBettingShortAllInOpenRaiseTest() {
+  std::shared_ptr<const Game> game = LoadGame(
+      "universal_poker(betting=nolimit,"
+      "numPlayers=4,"
+      "numRounds=4,"
+      "blind=50 100 0 0,"
+      "firstPlayer=3 1 1 1,"
+      "numSuits=4,"
+      "numRanks=13,"
+      "numHoleCards=2,"
+      "numBoardCards=0 3 1 1,"
+      "stack=10000 10000 132 10000,"
+      "bettingAbstraction=fullgame)");
+  std::unique_ptr<State> state = game->NewInitialState();
+  while (state->IsChanceNode()) state->ApplyAction(state->LegalActions()[0]);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1, 132}));
+  state->ApplyAction(132);  // P2 goes all-in: a short raise of 32.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 3);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 232, 10000);
+  state->ApplyAction(1);  // P3 calls.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 232, 10000);
+  state->ApplyAction(1);  // P0 calls.
+  // The big blind has not acted yet either and may raise.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 232, 10000);
+  state->ApplyAction(232);  // P1 raises by 100: a full raise.
+  // P3 and P0 already acted, but now face a full raise and may re-raise.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 3);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 332, 10000);
+  state->ApplyAction(1);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 332, 10000);
+  state->ApplyAction(1);
+  SPIEL_CHECK_TRUE(state->IsChanceNode());  // Betting round over, deal flop.
+  SPIEL_CHECK_TRUE(
+      absl::StrContains(state->ToString(), "STATE:0:r132ccr232cc"));
+}
+
+// Several short all-ins that add up to a full raise re-open the betting for a
+// player who already acted, but only if that player faces at least a full
+// raise since their last action.
+void FullNLBettingCumulativeShortAllInsTest() {
+  std::shared_ptr<const Game> game = LoadGame(
+      "universal_poker(betting=nolimit,"
+      "numPlayers=4,"
+      "numRounds=4,"
+      "blind=50 100 0 0,"
+      "firstPlayer=3 1 1 1,"
+      "numSuits=4,"
+      "numRanks=13,"
+      "numHoleCards=2,"
+      "numBoardCards=0 3 1 1,"
+      "stack=10000 550 10000 400,"
+      "bettingAbstraction=fullgame)");
+  std::unique_ptr<State> state = game->NewInitialState();
+  while (state->IsChanceNode()) state->ApplyAction(state->LegalActions()[0]);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  state->ApplyAction(300);  // P2 raises to 300: a full raise of 200.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 3);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1, 400}));
+  state->ApplyAction(400);  // P3 goes all-in: a short raise of 100.
+  // P0 has not acted: it may raise by at least the last full raise of 200.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 600, 10000);
+  state->ApplyAction(1);  // P0 calls 400.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1, 550}));
+  state->ApplyAction(550);  // P1 goes all-in: another short raise of 150.
+  // P2 already acted, but the short all-ins since then total 250 >= 200, so
+  // it faces a full raise and the betting is re-opened.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 750, 10000);
+  state->ApplyAction(1);  // P2 calls 550.
+  // P0 called 400 and now only faces 150 < 200: fold or call.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({0, 1}));
+  state->ApplyAction(1);
+  SPIEL_CHECK_TRUE(state->IsChanceNode());  // Betting round over, deal flop.
+  SPIEL_CHECK_TRUE(
+      absl::StrContains(state->ToString(), "STATE:0:r300r400cr550cc"));
+}
+
+// A short all-in bet that opens a post-flop round: the minimum raise-to is the
+// all-in plus the big blind (130 + 100), not the round's minimum bet of 200.
+// As an opening wager rather than a raise, it opens the betting to everyone,
+// including a player who checked (this matches PokerKit).
+void FullNLBettingShortAllInOpenBetTest() {
+  std::shared_ptr<const Game> game = LoadGame(
+      "universal_poker(betting=nolimit,"
+      "numPlayers=3,"
+      "numRounds=4,"
+      "blind=100 50 0,"
+      "firstPlayer=2 1 1 1,"  // Preflop: P1 -> P2 -> P0. Postflop: P0 first.
+      "numSuits=4,"
+      "numRanks=13,"
+      "numHoleCards=2,"
+      "numBoardCards=0 3 1 1,"
+      "stack=2000 130 1000,"
+      "bettingAbstraction=fullgame)");
+  std::unique_ptr<State> state = game->NewInitialState();
+  while (state->IsChanceNode()) state->ApplyAction(state->LegalActions()[0]);
+  state->ApplyAction(1);  // P1 calls.
+  state->ApplyAction(1);  // P2 calls.
+  state->ApplyAction(1);  // P0 checks.
+  for (int i = 0; i < 3; ++i)
+    state->ApplyAction(state->LegalActions()[0]);  // deal flop
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  state->ApplyAction(1);  // P0 checks.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({1, 130}));
+  state->ApplyAction(130);  // P1 goes all-in: a short bet of 30.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 230, 1000);
+  state->ApplyAction(1);  // P2 calls.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  CheckFoldCallAndRaiseRange(state->LegalActions(), 230, 2000);
+  state->ApplyAction(1);  // P0 calls.
+  SPIEL_CHECK_TRUE(state->IsChanceNode());  // Betting round over, deal turn.
+  SPIEL_CHECK_TRUE(
+      absl::StrContains(state->ToString(), "STATE:0:ccc/cr130cc"));
+}
+
+// The re-opening rule also applies to the betting abstractions: a player who
+// already acted and only faces a short all-in gets neither the pot bet nor the
+// all-in action.
+void FCPABettingShortAllInTest() {
+  std::shared_ptr<const Game> game = LoadGame(
+      "universal_poker(betting=nolimit,"
+      "numPlayers=3,"
+      "numRounds=4,"
+      "blind=50 100 0,"
+      "firstPlayer=3 1 1 1,"
+      "numSuits=4,"
+      "numRanks=13,"
+      "numHoleCards=2,"
+      "numBoardCards=0 3 1 1,"
+      "stack=400 10000 10000,"
+      "bettingAbstraction=fcpa)");
+  std::unique_ptr<State> state = game->NewInitialState();
+  while (state->IsChanceNode()) state->ApplyAction(state->LegalActions()[0]);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  SPIEL_CHECK_EQ(state->LegalActions(),
+                 std::vector<Action>({kFold, kCall, kBet, kAllIn}));
+  state->ApplyAction(kBet);  // P2 bets the pot: raises to 350.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+  // P0 cannot afford the minimum raise to 600, but may go all-in for 400.
+  SPIEL_CHECK_EQ(state->LegalActions(),
+                 std::vector<Action>({kFold, kCall, kAllIn}));
+  state->ApplyAction(kAllIn);  // A short raise of 50.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  SPIEL_CHECK_EQ(state->LegalActions(),
+                 std::vector<Action>({kFold, kCall, kBet, kAllIn}));
+  state->ApplyAction(kCall);
+  // P2 already acted and faces only the short all-in: fold or call.
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  SPIEL_CHECK_EQ(state->LegalActions(), std::vector<Action>({kFold, kCall}));
+  state->ApplyAction(kCall);
+  SPIEL_CHECK_TRUE(state->IsChanceNode());  // Betting round over, deal flop.
+  SPIEL_CHECK_TRUE(absl::StrContains(state->ToString(), "STATE:0:r350r400cc"));
+}
+
 void ChanceDealRegressionTest() {
   std::shared_ptr<const Game> game = LoadGame(
       "universal_poker(betting=nolimit,"
@@ -1321,6 +1547,11 @@ int main(int argc, char **argv) {
   open_spiel::universal_poker::FullNLBettingTest2();
   open_spiel::universal_poker::FullNLBettingTest3();
   open_spiel::universal_poker::FullNLBettingTest4();
+  open_spiel::universal_poker::FullNLBettingShortAllInTest();
+  open_spiel::universal_poker::FullNLBettingShortAllInOpenRaiseTest();
+  open_spiel::universal_poker::FullNLBettingCumulativeShortAllInsTest();
+  open_spiel::universal_poker::FullNLBettingShortAllInOpenBetTest();
+  open_spiel::universal_poker::FCPABettingShortAllInTest();
   open_spiel::universal_poker::HulhMinAndMaxUtilityIsCorrect();
   open_spiel::universal_poker::MaxUtilityLimitMultiway();
   open_spiel::universal_poker::MaxUtilityEqualStacksMultiway();
