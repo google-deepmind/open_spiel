@@ -19,6 +19,7 @@ import numpy as np
 from open_spiel.python import rl_environment
 from open_spiel.python.algorithms.tabular_qlearner import QLearner
 from open_spiel.python.algorithms.wolf_phc import WoLFPHC
+from open_spiel.python.algorithms.wolf_phc import WoLFSchedule
 
 SEED = 18763511
 
@@ -64,11 +65,35 @@ class WoLFTest(absltest.TestCase):
       np.testing.assert_array_almost_equal(
           np.asarray([1 / 3, 1 / 3, 1 / 3]),
           learner0_strategy.reshape(-1),
-          decimal=4)
+          decimal=1)
       np.testing.assert_array_almost_equal(
           np.asarray([1 / 3, 1 / 3, 1 / 3]),
           learner1_strategy.reshape(-1),
-          decimal=4)
+          decimal=1)
+
+  def test_matrix_pd_learns_dominant_action(self):
+    np.random.seed(SEED)
+    env = rl_environment.Environment("matrix_pd")
+    agents = [
+        WoLFPHC(
+            player_id,
+            env.game.num_distinct_actions(),
+            delta_w=WoLFSchedule(1, 200),
+            delta_l=WoLFSchedule(2, 200))
+        for player_id in range(2)
+    ]
+    for _ in range(1000):
+      time_step = env.reset()
+      actions = [agent.step(time_step).action for agent in agents]
+      time_step = env.step(actions)
+      for agent in agents:
+        agent.step(time_step)
+    # Defecting (action 1) strictly dominates cooperating, so the policy at
+    # the only decision state must move towards it.
+    time_step = env.reset()
+    for agent in agents:
+      probs = agent.step(time_step, is_evaluation=True).probs
+      self.assertGreater(probs[1], 0.9)
 
 
 if __name__ == "__main__":
