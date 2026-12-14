@@ -40,6 +40,49 @@ class PolicyValueTest(absltest.TestCase):
     # 4*(1-0.875**6)/0.125 = 17.6385498
     np.testing.assert_allclose(values, [17.6385498, 17.6385498])
 
+  def test_probability_threshold_applied_recursively(self):
+    game = pyspiel.load_game("kuhn_poker")
+    state = game.new_initial_state()
+
+    # Deal the highest card to player 0 and the lowest to player 1
+    state.apply_action(2)
+    state.apply_action(0)
+
+    pi = policy.TabularPolicy(game)
+
+    # Player 0 always checks initially
+    pi.policy_for_key(state.information_state_string())[:] = [1.0, 0.0]
+
+    # Player 1 checks with probability 0.75 and bets with probability 0.25
+    response_state = state.child(0)
+    pi.policy_for_key(
+        response_state.information_state_string())[:] = [0.75, 0.25]
+
+    # Player 0 always calls a bet
+    call_state = response_state.child(1)
+    pi.policy_for_key(call_state.information_state_string())[:] = [0.0, 1.0]
+
+    exact_values = expected_game_score.policy_value(state, [pi] * 2)
+    np.testing.assert_allclose(exact_values, [1.25, -1.25])
+
+    pruned_values = expected_game_score.policy_value(
+        state, [pi] * 2, probability_threshold=0.3)
+    np.testing.assert_allclose(pruned_values, [0.75, -0.75])
+
+    all_pruned_values = expected_game_score.policy_value(
+        state, [pi] * 2, probability_threshold=0.8)
+    self.assertIsInstance(all_pruned_values, np.ndarray)
+    np.testing.assert_array_equal(all_pruned_values, [0.0, 0.0])
+
+    boundary_values = expected_game_score.policy_value(
+        state, [pi] * 2, probability_threshold=0.25)
+    np.testing.assert_allclose(boundary_values, [0.75, -0.75])
+
+    root_pruned_values = expected_game_score.policy_value(
+        response_state, [pi] * 2, probability_threshold=0.8)
+    self.assertIsInstance(root_pruned_values, np.ndarray)
+    np.testing.assert_array_equal(root_pruned_values, [0.0, 0.0])
+
 
 if __name__ == "__main__":
   absltest.main()

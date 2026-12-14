@@ -53,6 +53,9 @@ def policy_value(state,
   if state.is_terminal():
     return np.array(state.returns())
   else:
-    return sum(prob * policy_value(policy.child(state, action), policies)
-               for action, prob in _transitions(state, policies)
-               if prob > probability_threshold)
+    return sum(
+        (prob * policy_value(
+            policy.child(state, action), policies, probability_threshold)
+         for action, prob in _transitions(state, policies)
+         if prob > probability_threshold),
+        start=np.zeros(state.num_players()))
