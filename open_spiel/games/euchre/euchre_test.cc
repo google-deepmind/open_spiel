@@ -285,6 +285,42 @@ void GoAloneTensorTest() {
   CheckGoAloneBits(*alone, {1, 0, 0});
 }
 
+void OpeningLeadTest() {
+  for (bool declarer_alone : {false, true}) {
+    for (bool defender_alone : {false, true}) {
+      auto state = SuitDeal(kLoneDefenderNoStick, /*dealer=*/0);
+      for (int i = 0; i < kNumPlayers; ++i) {
+        state->ApplyAction(kPassAction);
+      }
+      SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+      state->ApplyAction(kHeartsTrumpAction);
+      state->ApplyAction(declarer_alone ? kGoAloneAction
+                                        : kPlayWithPartnerAction);
+      SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+      state->ApplyAction(kPlayWithPartnerAction);
+      SPIEL_CHECK_EQ(state->CurrentPlayer(), 0);
+      state->ApplyAction(defender_alone ? kGoAloneAction
+                                        : kPlayWithPartnerAction);
+      SPIEL_CHECK_TRUE(AsEuchre(*state).CurrentPhase() == Phase::kPlay);
+      // Dealer leads when both go alone. With only a lone declarer,
+      // South leads. Otherwise East is left of the dealer.
+      const Player leader = declarer_alone ? (defender_alone ? 0 : 2) : 1;
+      SPIEL_CHECK_EQ(state->CurrentPlayer(), leader);
+    }
+  }
+
+  auto state = SuitDeal(kLoneDefenderNoStick, /*dealer=*/0);
+  for (int i = 0; i < kNumPlayers; ++i) {
+    state->ApplyAction(kPassAction);
+  }
+  state->ApplyAction(kHeartsTrumpAction);
+  state->ApplyAction(kPlayWithPartnerAction);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 2);
+  state->ApplyAction(kGoAloneAction);
+  SPIEL_CHECK_TRUE(AsEuchre(*state).CurrentPhase() == Phase::kPlay);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 3);
+}
+
 // The declarer says whether they play alone before the dealer takes up the
 // up-card, and a dealer whose partner orders up and plays alone sits out
 // without taking the up-card.
@@ -302,7 +338,7 @@ void GoAloneBeforeDiscardTest() {
   SPIEL_CHECK_FALSE(lone.CardHolder()[kUpcard].has_value());
   SPIEL_CHECK_EQ(lone.Discard(), kInvalidAction);
   SPIEL_CHECK_FALSE(lone.ActivePlayers()[0]);
-  SPIEL_CHECK_EQ(state->CurrentPlayer(), 1);
+  SPIEL_CHECK_EQ(state->CurrentPlayer(), 3);
   for (int rank = 0; rank < kNumTricks; ++rank) {
     SPIEL_CHECK_EQ(lone.CardHolder()[Card(Suit::kClubs, rank)], 0);
   }
@@ -327,7 +363,7 @@ void GoAloneBeforeDiscardTest() {
   SPIEL_CHECK_EQ(AsEuchre(*defender_dealer).CardHolder()[kUpcard], 0);
   defender_dealer->ApplyAction(Card(Suit::kClubs, 0));
   SPIEL_CHECK_TRUE(AsEuchre(*defender_dealer).CurrentPhase() == Phase::kPlay);
-  SPIEL_CHECK_EQ(defender_dealer->CurrentPlayer(), 1);
+  SPIEL_CHECK_EQ(defender_dealer->CurrentPlayer(), 2);
 }
 
 // The dealer's information state records the dealer's own discard (perfect
@@ -497,6 +533,7 @@ int main(int argc, char** argv) {
   open_spiel::euchre::BiddingStringTest();
   open_spiel::euchre::BiddingTensorTest();
   open_spiel::euchre::GoAloneTensorTest();
+  open_spiel::euchre::OpeningLeadTest();
   open_spiel::euchre::GoAloneBeforeDiscardTest();
   open_spiel::euchre::DiscardInformationTest();
 }

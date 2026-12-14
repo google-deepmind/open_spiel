@@ -648,12 +648,14 @@ void EuchreState::EndGoAlonePhase() {
 }
 
 void EuchreState::StartPlay() {
-  // The player to the dealer's left leads, or the next active player if that
-  // player sits out.
   phase_ = Phase::kPlay;
-  current_player_ = (dealer_ + 1) % kNumPlayers;
-  while (!active_players_[current_player_]) {
-    current_player_ = (current_player_ + 1) % kNumPlayers;
+  const bool declarer_alone = declarer_go_alone_.value_or(false);
+  if (lone_defender_ != kInvalidPlayer) {
+    current_player_ =
+        declarer_alone ? lone_defender_ : (lone_defender_ + 1) % kNumPlayers;
+  } else {
+    const Player preceding_leader = declarer_alone ? declarer_ : dealer_;
+    current_player_ = (preceding_leader + 1) % kNumPlayers;
   }
 }
 
