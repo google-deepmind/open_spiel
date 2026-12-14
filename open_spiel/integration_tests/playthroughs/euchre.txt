@@ -468,10 +468,6 @@ StringLegalActions() = ["Alone", "Partner"]
 action: 29
 
 # State 28
-# Apply action "CK"
-action: 16
-
-# State 29
 # Dealer: E
 #
 #         S Q
@@ -485,7 +481,7 @@ action: 16
 #         S K
 #         H A
 #         D Q
-#         C 9
+#         C K9
 #
 # Upcard: DT
 # Bidding:
@@ -494,43 +490,33 @@ action: 16
 # Pass     Pass     Hearts
 #
 # Declarer go alone: true
-#
-# Tricks:
-# N  E  S  W  N  E  S
-#       CK
-#
-# Points:
-# N: 0
-# E: 0
-# S: 0
-# W: 0
 IsTerminal() = False
-History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16]
-HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16"
+History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29]
+HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = 3
-InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC 9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(1): binvec(959, 0x202000004210900004000000128041000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(2): binvec(959, 0x202000004210900004000000800412000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(3): binvec(959, 0x202000004210900004000000291020000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC 9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC K9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(1): binvec(959, 0x202000004210900004000000128041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(2): binvec(959, 0x202000004210900004000000800492000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(3): binvec(959, 0x202000004210900004000000291020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC K9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
+ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n"
 Rewards() = [0, 0, 0, 0]
 Returns() = [0, 0, 0, 0]
-LegalActions() = [4]
-StringLegalActions() = ["CT"]
+LegalActions() = [2, 4, 7, 11, 18]
+StringLegalActions() = ["H9", "CT", "ST", "SJ", "HK"]
 
-# Apply action "CT"
-action: 4
+# Apply action "H9"
+action: 2
 
-# State 30
+# State 29
 # Dealer: E
 #
 #         S Q
@@ -538,13 +524,13 @@ action: 4
 #         D A
 #         C AQ
 # S JT            S A9
-# H K9            H T
+# H K             H T
 # D               D K
-# C               C J
+# C T             C J
 #         S K
 #         H A
 #         D Q
-#         C 9
+#         C K9
 #
 # Upcard: DT
 # Bidding:
@@ -556,7 +542,7 @@ action: 4
 #
 # Tricks:
 # N  E  S  W  N  E  S
-#       CK CT
+#          H9
 #
 # Points:
 # N: 0
@@ -564,30 +550,34 @@ action: 4
 # S: 0
 # W: 0
 IsTerminal() = False
-History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4]
-HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4"
+History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2]
+HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = 1
-InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC 9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000080080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(1): binvec(959, 0x202000004210900004000000128041000000000000000080080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(2): binvec(959, 0x202000004210900004000000800412000000000000000080080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(3): binvec(959, 0x202000004210900004000000211020000000000000000080080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC 9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC K9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(1): binvec(959, 0x202000004210900004000000128041000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(2): binvec(959, 0x202000004210900004000000800492000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(3): binvec(959, 0x202000004210900004000000091020000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC K9\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
 Rewards() = [0, 0, 0, 0]
 Returns() = [0, 0, 0, 0]
-LegalActions() = [8]
-StringLegalActions() = ["CJ"]
+LegalActions() = [6]
+StringLegalActions() = ["HT"]
 
-# Apply action "CJ"
-action: 8
+# Apply action "HT"
+action: 6
+
+# State 30
+# Apply action "HA"
+action: 22
 
 # State 31
 # Apply action "C9"
@@ -601,13 +591,13 @@ action: 0
 #         D A
 #         C AQ
 # S JT            S A9
-# H K9            H T
+# H K             H
 # D               D K
-# C               C
+# C T             C J
 #         S K
-#         H A
+#         H
 #         D Q
-#         C
+#         C K
 #
 # Upcard: DT
 # Bidding:
@@ -619,7 +609,7 @@ action: 0
 #
 # Tricks:
 # N  E  S  W  N  E  S
-#       CK CT    CJ
+#          H9    HT HA
 #       C9
 #
 # Points:
@@ -628,30 +618,30 @@ action: 0
 # S: 0
 # W: 0
 IsTerminal() = False
-History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0]
-HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0"
+History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0]
+HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = 3
-InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000080080000000000008000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(1): binvec(959, 0x202000004210900004000000120041000000000000000080080000000000008000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(2): binvec(959, 0x202000004210900004000000000412000000000000000080080000000000008000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(3): binvec(959, 0x202000004210900004000000211020000000000000000080080000000000008000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K9\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH none\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH none\nD Q\nC K\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000000200000000000020000000002000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(1): binvec(959, 0x202000004210900004000000108041000000000000000000200000000000020000000002000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(2): binvec(959, 0x202000004210900004000000000490000000000000000000200000000000020000000002000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(3): binvec(959, 0x202000004210900004000000091020000000000000000000200000000000020000000002000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH none\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH none\nD Q\nC K\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC T\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
 Rewards() = [0, 0, 0, 0]
 Returns() = [0, 0, 0, 0]
-LegalActions() = [2, 7, 11, 18]
-StringLegalActions() = ["H9", "ST", "SJ", "HK"]
+LegalActions() = [4]
+StringLegalActions() = ["CT"]
 
-# Apply action "H9"
-action: 2
+# Apply action "CT"
+action: 4
 
 # State 33
 # Dealer: E
@@ -661,13 +651,13 @@ action: 2
 #         D A
 #         C AQ
 # S JT            S A9
-# H K             H T
+# H K             H
 # D               D K
-# C               C
+# C               C J
 #         S K
-#         H A
+#         H
 #         D Q
-#         C
+#         C K
 #
 # Upcard: DT
 # Bidding:
@@ -679,8 +669,8 @@ action: 2
 #
 # Tricks:
 # N  E  S  W  N  E  S
-#       CK CT    CJ
-#       C9 H9
+#          H9    HT HA
+#       C9 CT
 #
 # Points:
 # N: 0
@@ -688,66 +678,66 @@ action: 2
 # S: 0
 # W: 0
 IsTerminal() = False
-History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0, 2]
-HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0, 2"
+History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0, 4]
+HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0, 4"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = 1
-InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000080080000000000008000000000000000000000800000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(1): binvec(959, 0x202000004210900004000000120041000000000000000080080000000000008000000000000000000000800000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(2): binvec(959, 0x202000004210900004000000000412000000000000000080080000000000008000000000000000000000800000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-InformationStateTensor(3): binvec(959, 0x202000004210900004000000011020000000000000000080080000000000008000000000000000000000800000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
-ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH T\nD K\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH A\nD Q\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
-ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH none\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH none\nD Q\nC K\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000000200000000000020000000002000000000000800000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(1): binvec(959, 0x202000004210900004000000108041000000000000000000200000000000020000000002000000000000800000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(2): binvec(959, 0x202000004210900004000000000490000000000000000000200000000000020000000002000000000000800000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+InformationStateTensor(3): binvec(959, 0x202000004210900004000000011020000000000000000000200000000000020000000002000000000000800000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+ObservationString(0) = "Dealer: E\nUpcard: DT\nHand:\nS Q\nH Q\nD A\nC AQ\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(1) = "Dealer: E\nUpcard: DT\nHand:\nS A9\nH none\nD K\nC J\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(2) = "Dealer: E\nUpcard: DT\nHand:\nS K\nH none\nD Q\nC K\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
+ObservationString(3) = "Dealer: E\nUpcard: DT\nHand:\nS JT\nH K\nD none\nC none\n\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    \n\nPoints:\nN: 0\nE: 0\nS: 0\nW: 0"
 Rewards() = [0, 0, 0, 0]
 Returns() = [0, 0, 0, 0]
-LegalActions() = [3, 6, 17, 23]
-StringLegalActions() = ["S9", "HT", "DK", "SA"]
+LegalActions() = [8]
+StringLegalActions() = ["CJ"]
 
+# Apply action "CJ"
+action: 8
+
+# State 34
 # Apply action "S9"
 action: 3
 
-# State 34
-# Apply action "SJ"
-action: 11
-
 # State 35
-# Apply action "SA"
-action: 23
-
-# State 36
 # Apply action "SK"
 action: 19
 
+# State 36
+# Apply action "SJ"
+action: 11
+
 # State 37
-# Apply action "HT"
-action: 6
+# Apply action "CK"
+action: 16
 
 # State 38
-# Apply action "HA"
-action: 22
-
-# State 39
 # Apply action "HK"
 action: 18
 
-# State 40
-# Apply action "DQ"
-action: 13
+# State 39
+# Apply action "DK"
+action: 17
 
-# State 41
+# State 40
 # Apply action "ST"
 action: 7
 
+# State 41
+# Apply action "SA"
+action: 23
+
 # State 42
-# Apply action "DK"
-action: 17
+# Apply action "DQ"
+action: 13
 
 # State 43
 # Dealer: E
@@ -775,11 +765,11 @@ action: 17
 #
 # Tricks:
 # N  E  S  W  N  E  S
-#       CK CT    CJ
-#       C9 H9    S9
-#          SJ    SA SK
-#    HT HA HK
-#       DQ ST    DK
+#          H9    HT HA
+#       C9 CT    CJ
+#    S9 SK SJ
+#       CK HK    DK
+#          ST    SA DQ
 #
 # Points:
 # N: -2
@@ -787,22 +777,22 @@ action: 17
 # S: -2
 # W: 2
 IsTerminal() = True
-History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0, 2, 3, 11, 23, 19, 6, 22, 18, 13, 7, 17]
-HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 16, 4, 8, 0, 2, 3, 11, 23, 19, 6, 22, 18, 13, 7, 17"
+History() = [1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0, 4, 8, 3, 19, 11, 16, 18, 17, 7, 23, 13]
+HistoryString() = "1, 6, 0, 11, 21, 8, 19, 7, 14, 3, 22, 4, 15, 23, 13, 2, 20, 17, 16, 18, 12, 5, 24, 24, 24, 24, 27, 29, 2, 6, 22, 0, 4, 8, 3, 19, 11, 16, 18, 17, 7, 23, 13"
 IsChanceNode() = False
 IsSimultaneousNode() = False
 CurrentPlayer() = -4
-InformationStateString(0) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-InformationStateString(1) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-InformationStateString(2) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-InformationStateString(3) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000080080000000000008000000000000000000000800000200000000000100000000000000000000000000000001000000000000001000010000000020000000002000020000000000000000000000000000000000400010000000000000040000000)
-InformationStateTensor(1): binvec(959, 0x202000004210900004000000000000000000000000000080080000000000008000000000000000000000800000200000000000100000000000000000000000000000001000000000000001000010000000020000000002000020000000000000000000000000000000000400010000000000000040000000)
-InformationStateTensor(2): binvec(959, 0x202000004210900004000000000000000000000000000080080000000000008000000000000000000000800000200000000000100000000000000000000000000000001000000000000001000010000000020000000002000020000000000000000000000000000000000400010000000000000040000000)
-InformationStateTensor(3): binvec(959, 0x202000004210900004000000000000000000000000000080080000000000008000000000000000000000800000200000000000100000000000000000000000000000001000000000000001000010000000020000000002000020000000000000000000000000000000000400010000000000000040000000)
-ObservationString(0) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-ObservationString(1) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-ObservationString(2) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
-ObservationString(3) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n      CK CT    CJ \n      C9 H9    S9 \n         SJ    SA SK \n   HT HA HK    \n      DQ ST    DK \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+InformationStateString(0) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+InformationStateString(1) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+InformationStateString(2) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+InformationStateString(3) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+InformationStateTensor(0): binvec(959, 0x202000004210900004000000000b0c000000000000000000200000000000020000000002000000000000800000080000000000008000000000000000100000000010001000000000000000000000000000000000000080000020000000000040000000000000000000000000010000000000000001000400)
+InformationStateTensor(1): binvec(959, 0x202000004210900004000000000000000000000000000000200000000000020000000002000000000000800000080000000000008000000000000000100000000010001000000000000000000000000000000000000080000020000000000040000000000000000000000000010000000000000001000400)
+InformationStateTensor(2): binvec(959, 0x202000004210900004000000000000000000000000000000200000000000020000000002000000000000800000080000000000008000000000000000100000000010001000000000000000000000000000000000000080000020000000000040000000000000000000000000010000000000000001000400)
+InformationStateTensor(3): binvec(959, 0x202000004210900004000000000000000000000000000000200000000000020000000002000000000000800000080000000000008000000000000000100000000010001000000000000000000000000000000000000080000020000000000040000000000000000000000000010000000000000001000400)
+ObservationString(0) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+ObservationString(1) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+ObservationString(2) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
+ObservationString(3) = "Dealer: E\n\n        S Q\n        H Q\n        D A\n        C AQ\nS JT            S A9\nH K9            H T\nD               D K\nC T             C J\n        S K\n        H A\n        D Q\n        C K9\n\nUpcard: DT\nBidding:\nNorth    East     South    West\n                  Pass     Pass     \nPass     Pass     Hearts   \n\nDeclarer go alone: true\n\nTricks:\nN  E  S  W  N  E  S\n         H9    HT HA \n      C9 CT    CJ \n   S9 SK SJ    \n      CK HK    DK \n         ST    SA DQ \n\nPoints:\nN: -2\nE: 2\nS: -2\nW: 2"
 Rewards() = [-2, 2, -2, 2]
 Returns() = [-2, 2, -2, 2]
