@@ -502,6 +502,11 @@ CrazyhouseBoard::CrazyhouseBoard(int board_size, bool king_in_check_allowed,
 
   std::vector<std::string> piece_config_by_rank =
       absl::StrSplit(piece_configuration, '/');
+  if (static_cast<int>(piece_config_by_rank.size()) != board_size) {
+    std::cerr << "Invalid number of ranks in FEN: " << piece_configuration
+              << std::endl;
+    return std::nullopt;
+  }
 
   for (int8_t current_y = board_size - 1; current_y >= 0; --current_y) {
     std::string& rank = piece_config_by_rank[board_size - current_y - 1];
@@ -537,6 +542,18 @@ CrazyhouseBoard::CrazyhouseBoard(int board_size, bool king_in_check_allowed,
   } else {
     std::cerr << "Invalid side to move in FEN: " << side_to_move << std::endl;
     return std::nullopt;
+  }
+
+  // Every castling right needs a king of that color: the castling squares are
+  // found relative to it, and without it they would be off the board.
+  for (char c : castling_rights) {
+    if (c == '-') continue;
+    Color color = isupper(c) ? Color::kWhite : Color::kBlack;
+    if (board.find(Piece{color, PieceType::kKing}) == kInvalidSquare) {
+      std::cerr << "Castling rights without a king in FEN: "
+                << castling_rights << std::endl;
+      return std::nullopt;
+    }
   }
 
   // Castling rights are done differently in standard FEN versus shredder FEN.
@@ -587,6 +604,10 @@ CrazyhouseBoard::CrazyhouseBoard(int board_size, bool king_in_check_allowed,
       Square king_square = board.find(Piece{color, PieceType::kKing});
       size_t idx = shredder_castling_files.find(c);
       if (idx != std::string::npos) {
+        if (idx >= static_cast<size_t>(board_size)) {
+          std::cerr << "Castling file off the board in FEN: " << c << std::endl;
+          return std::nullopt;
+        }
         CastlingDirection direction = idx > king_square.x
                                           ? CastlingDirection::kRight
                                           : CastlingDirection::kLeft;

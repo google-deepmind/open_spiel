@@ -412,6 +412,30 @@ void ThreeFoldRepetitionTestWithEnPassant() {
       down_cast<const ChessState*>(state.get())->IsRepetitionDraw());
 }
 
+void MalformedFENTests() {
+  // Fewer and more ranks than the board has.
+  SPIEL_CHECK_FALSE(ChessBoard::BoardFromFEN("8/8 w - - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      ChessBoard::BoardFromFEN("8/8/8/8/8/8/8/8/8 w - - 0 1").has_value());
+  // Castling rights for a side that has no king, in standard and in Shredder
+  // notation.
+  SPIEL_CHECK_FALSE(
+      ChessBoard::BoardFromFEN("8/8/8/8/8/8/8/4k3 w K - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      ChessBoard::BoardFromFEN("8/8/8/8/8/8/8/4k3 w H - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      ChessBoard::BoardFromFEN("4K3/8/8/8/8/8/8/8 w h - 0 1").has_value());
+  // A Shredder castling file beyond the edge of a smaller board.
+  SPIEL_CHECK_FALSE(
+      ChessBoard::BoardFromFEN("r1k1/4/4/R1K1 w H - 0 1", /*board_size=*/4)
+          .has_value());
+  // Well-formed FENs still parse.
+  SPIEL_CHECK_TRUE(
+      ChessBoard::BoardFromFEN("4k3/8/8/8/8/8/8/R3K2R w H - 0 1").has_value());
+  SPIEL_CHECK_TRUE(
+      ChessBoard::BoardFromFEN("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1").has_value());
+}
+
 }  // namespace
 }  // namespace chess
 }  // namespace open_spiel
@@ -428,4 +452,5 @@ int main(int argc, char** argv) {
   open_spiel::chess::Chess960SerializationRootIsChanceNodeTest();
   open_spiel::chess::Chess960SerializationRootIsSpecificStartingPositionTest();
   open_spiel::chess::ThreeFoldRepetitionTestWithEnPassant();
+  open_spiel::chess::MalformedFENTests();
 }

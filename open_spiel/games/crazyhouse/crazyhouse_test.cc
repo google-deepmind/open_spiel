@@ -519,6 +519,30 @@ void HashTest() {
   ch_state5->Board().HashValue();
 }
 
+void MalformedFENTests() {
+  // Fewer and more ranks than the board has.
+  SPIEL_CHECK_FALSE(CrazyhouseBoard::BoardFromFEN("8/8 w - - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      CrazyhouseBoard::BoardFromFEN("8/8/8/8/8/8/8/8/8 w - - 0 1").has_value());
+  // Castling rights for a side that has no king, in standard and in Shredder
+  // notation.
+  SPIEL_CHECK_FALSE(
+      CrazyhouseBoard::BoardFromFEN("8/8/8/8/8/8/8/4k3 w K - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      CrazyhouseBoard::BoardFromFEN("8/8/8/8/8/8/8/4k3 w H - 0 1").has_value());
+  SPIEL_CHECK_FALSE(
+      CrazyhouseBoard::BoardFromFEN("4K3/8/8/8/8/8/8/8 w h - 0 1").has_value());
+  // A Shredder castling file beyond the edge of a smaller board.
+  SPIEL_CHECK_FALSE(
+      CrazyhouseBoard::BoardFromFEN("r1k1/4/4/R1K1 w H - 0 1", /*board_size=*/4)
+          .has_value());
+  // Well-formed FENs still parse.
+  SPIEL_CHECK_TRUE(
+      CrazyhouseBoard::BoardFromFEN("4k3/8/8/8/8/8/8/R3K2R w H - 0 1").has_value());
+  SPIEL_CHECK_TRUE(
+      CrazyhouseBoard::BoardFromFEN("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1").has_value());
+}
+
 }  // namespace
 }  // namespace crazyhouse
 }  // namespace open_spiel
@@ -539,4 +563,5 @@ int main(int argc, char** argv) {
   open_spiel::crazyhouse::KOTHMarchTest();
   open_spiel::crazyhouse::StickySticksTest();
   open_spiel::crazyhouse::HashTest();
+  open_spiel::crazyhouse::MalformedFENTests();
 }
