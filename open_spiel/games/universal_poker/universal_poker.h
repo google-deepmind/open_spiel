@@ -144,6 +144,14 @@ class UniversalPokerState : public State {
 
   int PotSize(double multiple = 1.) const;
   int AllInSize() const;  // Raise-to size of the current player going all-in.
+  // Whether the current player may bet or raise and, if so, the inclusive
+  // range of legal raise-to sizes (total chips committed, as in the fullgame
+  // action encoding). This wraps ACPC's raiseIsValid(), and for no-limit games
+  // additionally applies the standard re-opening rules that ACPC does not
+  // implement: after a short all-in the minimum raise-to is the all-in plus the
+  // last full raise, and the betting is not re-opened to a player who has
+  // already acted unless the short all-ins since then add up to a full raise.
+  bool RaiseIsValid(int32_t* min_raise_to, int32_t* max_raise_to) const;
   double GetTotalReward(Player player) const;
   void ApplyChoiceAction(StateActionType action_type, int size);
 
