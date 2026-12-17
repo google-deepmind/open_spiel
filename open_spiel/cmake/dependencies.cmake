@@ -183,6 +183,11 @@ if (OPEN_SPIEL_BUILD_WITH_HANABI)
   )
   target_include_directories (open_spiel_ext_hanabi PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/${HANABI_DIR})
+  if (MSVC)
+    # The archived Hanabi encoder uses std::accumulate without including <numeric>.
+    set_property(SOURCE ${HANABI_DIR}/hanabi_lib/canonical_encoders.cc
+                 APPEND PROPERTY COMPILE_OPTIONS /FInumeric)
+  endif()
   add_library (open_spiel_ext::hanabi INTERFACE IMPORTED GLOBAL)
   target_link_libraries (open_spiel_ext::hanabi INTERFACE
     open_spiel_ext_hanabi $<TARGET_OBJECTS:open_spiel_ext_hanabi>)
