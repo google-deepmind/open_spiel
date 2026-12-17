@@ -547,12 +547,23 @@ void DotsAndBoxesState::ObservationTensor(Player player,
 void DotsAndBoxesState::UndoAction(Player player, Action action) {
   Move move(action, num_rows_, num_cols_);
   int cell = move.GetCell();
-  if (p_[cell] != CellState::kEmpty) {
-    points_[current_player_]--;
+  // A box needs all four of its lines, so a box next to this line that has been
+  // won was completed by the action being undone. Completing a box keeps the
+  // turn, so current_player_ is still the player who won it.
+  auto undo_box = [this](int box_cell) {
+    if (p_[box_cell] != CellState::kEmpty) {
+      p_[box_cell] = CellState::kEmpty;
+      points_[current_player_]--;
+    }
+  };
+  if (move.GetOrientation() == CellOrientation::kVertical) {
+    v_[cell] = CellState::kEmpty;
+    if (move.GetCol() > 0) undo_box(move.GetCellLeft());
+  } else {  // move.GetOrientation() == kHorizontal
+    h_[cell] = CellState::kEmpty;
+    if (move.GetRow() > 0) undo_box(move.GetCellAbove());
   }
-  h_[cell] = CellState::kEmpty;
-  v_[cell] = CellState::kEmpty;
-  p_[cell] = CellState::kEmpty;
+  undo_box(cell);  // Right of a vertical line or below a horizontal line.
   current_player_ = player;
   outcome_ = kInvalidPlayer;
   num_moves_ -= 1;
