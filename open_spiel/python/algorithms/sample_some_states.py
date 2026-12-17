@@ -80,7 +80,9 @@ def sample_some_states(
       return state.child(action)
 
   add_state(game.new_initial_state())
-  while (len(states) < max_states) and indexes_with_unexplored_actions:
+  while indexes_with_unexplored_actions and (
+      max_states < 0 or len(states) < max_states
+  ):
     add_state(expand_random_state())
 
   if not states:
