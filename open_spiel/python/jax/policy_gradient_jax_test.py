@@ -17,6 +17,7 @@ import itertools
 
 from absl.testing import absltest
 from absl.testing import parameterized
+import jax
 import numpy as np
 
 from open_spiel.python import rl_environment
@@ -28,6 +29,20 @@ SEED = 24984617
 
 
 class PolicyGradientTest(parameterized.TestCase, absltest.TestCase):
+
+  def test_act_ignores_large_illegal_logit(self):
+    def net_apply(params, info_state):
+      del params
+      return info_state, None
+
+    act = jax.jit(policy_gradient.generate_act_func(net_apply))
+    logits = np.array([0.0, 1000.0, np.log(3.0)], dtype=np.float32)
+    action, probs = act(
+        None, logits, np.array([1.0, 0.0, 1.0]), jax.random.PRNGKey(SEED)
+    )
+
+    np.testing.assert_allclose(probs, [0.25, 0.0, 0.75], rtol=1e-6)
+    self.assertIn(int(action), (0, 2))
 
   @parameterized.parameters(
       itertools.product(("rpg", "qpg", "rm", "a2c"),

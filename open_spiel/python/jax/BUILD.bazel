@@ -141,6 +141,7 @@ py_test(
         "//open_spiel/python/pybind11:pyspiel",
         "@py_deps//absl/testing:absltest",
         "@py_deps//absl/testing:parameterized",
+        "@py_deps//jax",
         "@py_deps//numpy",
     ],
 )
