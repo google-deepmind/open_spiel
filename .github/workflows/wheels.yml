@@ -179,6 +179,7 @@ jobs:
 
     env:
       OPEN_SPIEL_BUILDING_WHEEL: ON
+      OPEN_SPIEL_BUILD_WITH_HANABI: ON
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
@@ -224,6 +225,9 @@ jobs:
           git clone -b master https://github.com/pybind/pybind11_abseil.git open_spiel/pybind11_abseil
           cd open_spiel/pybind11_abseil && git checkout 73992b5 && cd ../..
           git clone -b develop --single-branch --depth 1 https://github.com/jblespiau/dds.git open_spiel/games/bridge/double_dummy_solver
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git clone --depth 1 https://github.com/google-deepmind/hanabi-learning-environment.git open_spiel/games/hanabi/hanabi-learning-environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         shell: pwsh
 
       - name: Build wheel
@@ -252,6 +256,8 @@ jobs:
           Push-Location $env:TEMP
           try {
             & $venvPy -c "import pyspiel; game = pyspiel.load_game('tic_tac_toe'); print('OpenSpiel works! Game:', game.get_type().short_name)"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $venvPy -I "$env:GITHUB_WORKSPACE/open_spiel/scripts/check_wheel_hanabi.py"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Pop-Location

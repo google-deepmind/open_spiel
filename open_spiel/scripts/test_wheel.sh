@@ -99,6 +99,8 @@ if [[ "$MODE" = "full" ]]; then
   ${PYBIN} -m pip install "$WHEEL_FILE"
 fi
 
+"${PYBIN}" -I "$PROJDIR/open_spiel/scripts/check_wheel_hanabi.py"
+
 export OPEN_SPIEL_BUILDING_WHEEL="ON"
 export OPEN_SPIEL_BUILD_WITH_HANABI="ON"
 export OPEN_SPIEL_BUILD_WITH_ACPC="ON"
