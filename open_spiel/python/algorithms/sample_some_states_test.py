@@ -46,6 +46,11 @@ class SampleSomeStatesTest(absltest.TestCase):
         game, max_states=coordinated_mp_num_states + 1)
     self.assertLen(states, coordinated_mp_num_states)
 
+  def test_negative_max_states_samples_the_full_tree(self):
+    game = pyspiel.load_game_as_turn_based("matrix_mp")
+    states = sample_some_states.sample_some_states(game, max_states=-1)
+    self.assertLen(states, 1 + 2 + 4)
+
 
 if __name__ == "__main__":
   absltest.main()
