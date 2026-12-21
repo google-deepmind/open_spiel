@@ -452,9 +452,10 @@ void State::ApplyActionWithLegalityCheck(Action action_id) {
   std::vector<Action> legal_actions = LegalActions();
   SPIEL_CHECK_TRUE_WSI(
       absl::c_find(legal_actions, action_id) != legal_actions.end(),
+      // ActionToString is not called: an illegal action may be out of range
+      // for it, which would crash while reporting the error.
       absl::StrCat("Current player ", CurrentPlayer(), " calling ApplyAction ",
-                   "with illegal action (", action_id,
-                   "): ", ActionToString(CurrentPlayer(), action_id)),
+                   "with illegal action (", action_id, ")"),
       *this->GetGame(), *this);
   ApplyAction(action_id);
 }
@@ -479,8 +480,7 @@ void State::ApplyActionsWithLegalityChecks(const std::vector<Action>& actions) {
     SPIEL_CHECK_TRUE_WSI(
         absl::c_find(legal_actions, actions[player]) != legal_actions.end(),
         absl::StrCat("Player ", player, " calling ApplyActions ",
-                     "with illegal action (", actions[player],
-                     "): ", ActionToString(player, actions[player])),
+                     "with illegal action (", actions[player], ")"),
         *this->GetGame(), *this);
   }
   ApplyActions(actions);
@@ -566,12 +566,12 @@ std::unique_ptr<State> Game::DeserializeState(const std::string& str) const {
         Action action = static_cast<Action>(std::stol(lines[i]));
         actions.push_back(action);
       }
-      state->ApplyActions(actions);
+      state->ApplyActionsWithLegalityChecks(actions);
       // Must decrement i here, otherwise it is incremented too many times.
       --i;
     } else {
       Action action = static_cast<Action>(std::stol(lines[i]));
-      state->ApplyAction(action);
+      state->ApplyActionWithLegalityCheck(action);
     }
   }
   return state;

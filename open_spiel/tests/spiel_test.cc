@@ -19,6 +19,7 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -35,6 +36,10 @@
 #include "open_spiel/tests/basic_tests.h"
 
 namespace open_spiel {
+
+// Defined in spiel_utils.cc, restored after a test installs its own handler.
+void SpielDefaultErrorHandler(const std::string& error_msg);
+
 namespace testing {
 namespace {
 
@@ -203,6 +208,43 @@ void LeducPokerDeserializeTest() {
   SPIEL_CHECK_EQ(
       SerializeGameAndState(*game_and_state.first, *game_and_state.second),
       serialized_game_and_state);
+}
+
+void ThrowingErrorHandler(const std::string& error_msg) {
+  throw std::runtime_error(error_msg);
+}
+
+// Returns true if deserializing the given action lines fails with a Spiel
+// error. The lines are the [State] section of a serialized game and state.
+bool DeserializationFails(const std::string& game_string,
+                          const std::string& state_lines) {
+  const std::string serialized =
+      absl::StrCat("[Meta]\nVersion: 1\n\n[Game]\n", game_string,
+                   "\n[State]\n", state_lines, "\n");
+  SetErrorHandler(ThrowingErrorHandler);
+  bool failed = false;
+  try {
+    DeserializeGameAndState(serialized);
+  } catch (const std::runtime_error&) {
+    failed = true;
+  }
+  SetErrorHandler(SpielDefaultErrorHandler);
+  return failed;
+}
+
+// Actions that are not legal must be rejected when a state is deserialized,
+// rather than being applied (which reads or writes out of bounds).
+void DeserializeIllegalActionTest() {
+  SPIEL_CHECK_TRUE(DeserializationFails("kuhn_poker()", "5"));
+  SPIEL_CHECK_TRUE(DeserializationFails("tic_tac_toe()", "4673"));
+  SPIEL_CHECK_TRUE(DeserializationFails("connect_four()", "2147483647"));
+  SPIEL_CHECK_TRUE(DeserializationFails("bargaining()", "999999"));
+  SPIEL_CHECK_TRUE(DeserializationFails("chess()", "99999"));
+  // Simultaneous move node: the second player's action is out of range.
+  SPIEL_CHECK_TRUE(DeserializationFails("matrix_pd()", "0\n7"));
+  // Legal actions still deserialize.
+  SPIEL_CHECK_FALSE(DeserializationFails("kuhn_poker()", "0\n1"));
+  SPIEL_CHECK_FALSE(DeserializationFails("matrix_pd()", "0\n1"));
 }
 
 void GameParametersTest() {
@@ -458,6 +500,7 @@ int main(int argc, char** argv) {
   open_spiel::testing::FlatJointactionTest();
   open_spiel::testing::PolicyTest();
   open_spiel::testing::LeducPokerDeserializeTest();
+  open_spiel::testing::DeserializeIllegalActionTest();
   open_spiel::testing::GameParametersTest();
   open_spiel::testing::PolicySerializationTest();
   open_spiel::testing::ConcreteGamesTest();

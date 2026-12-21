@@ -579,7 +579,7 @@ std::unique_ptr<State> ChessGame::DeserializeState(
       break;
     }
     Action action = static_cast<Action>(std::stol(lines[i]));
-    state->ApplyAction(action);
+    state->ApplyActionWithLegalityCheck(action);
   }
   return state;
 }
