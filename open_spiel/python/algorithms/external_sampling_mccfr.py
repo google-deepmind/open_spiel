@@ -28,7 +28,8 @@ class AverageType(enum.Enum):
 class ExternalSamplingSolver(mccfr.MCCFRSolverBase):
   """An implementation of external sampling MCCFR."""
 
-  def __init__(self, game, average_type=AverageType.SIMPLE):
+  def __init__(self, game, average_type=AverageType.SIMPLE,
+               stratified_chance=False):
     super().__init__(game)
     # How to average the strategy. The 'simple' type does the averaging for
     # player i + 1 mod num_players on player i's regret update pass; in two
@@ -48,11 +49,39 @@ class ExternalSamplingSolver(mccfr.MCCFRSolverBase):
     # matches what was done in Pluribus (Brown and Sandholm. Superhuman AI for
     # multiplayer poker. Science, 11, 2019).
     self._average_type = average_type
+    # When True, uses unbiased stratified inverse-CDF sampling (without
+    # replacement over shuffled strata cycles per chance history) to reduce
+    # chance-node sampling variance while preserving exact marginal outcome
+    # probabilities for both uniform and non-uniform chance distributions.
+    self._stratified_chance = stratified_chance
+    self._chance_strata = {}
 
     assert game.get_type().dynamics == pyspiel.GameType.Dynamics.SEQUENTIAL, (
         "MCCFR requires sequential games. If you're trying to run it " +
         'on a simultaneous (or normal-form) game, please first transform it ' +
         'using turn_based_simultaneous_game.')
+
+  def _sample_chance_outcome(self, state):
+    """Samples one chance outcome, optionally using stratified inverse-CDF."""
+    outcomes, probs = zip(*state.chance_outcomes())
+    num_outcomes = len(outcomes)
+    if num_outcomes == 1:
+      return outcomes[0]
+    if not self._stratified_chance or num_outcomes > 256:
+      return np.random.choice(outcomes, p=probs)
+
+    key = state.history_str()
+    entry = self._chance_strata.get(key)
+    if entry is None or entry[1] >= num_outcomes:
+      perm = np.random.permutation(num_outcomes)
+      entry = [perm, 0]
+      self._chance_strata[key] = entry
+    stratum = int(entry[0][entry[1]])
+    entry[1] += 1
+    u = (stratum + np.random.random()) / num_outcomes
+    cdf = np.cumsum(probs)
+    idx = int(np.searchsorted(cdf, u, side='right'))
+    return outcomes[min(idx, num_outcomes - 1)]
 
   def iteration(self):
     """Performs one iteration of external sampling.
@@ -123,8 +152,7 @@ class ExternalSamplingSolver(mccfr.MCCFRSolverBase):
       return state.player_return(player)
 
     if state.is_chance_node():
-      outcomes, probs = zip(*state.chance_outcomes())
-      outcome = np.random.choice(outcomes, p=probs)
+      outcome = self._sample_chance_outcome(state)
       return self._update_regrets(state.child(outcome), player)
 
     cur_player = state.current_player()

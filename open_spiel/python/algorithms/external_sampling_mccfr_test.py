@@ -74,6 +74,42 @@ class ExternalSamplingMCCFRTest(absltest.TestCase):
     print("Kuhn2P, conv = {}".format(conv))
     self.assertLess(conv, 1)
 
+  def test_external_sampling_kuhn_2p_stratified_chance(self):
+    np.random.seed(SEED)
+    game = pyspiel.load_game("kuhn_poker")
+    es_solver = external_sampling_mccfr.ExternalSamplingSolver(
+        game,
+        external_sampling_mccfr.AverageType.SIMPLE,
+        stratified_chance=True)
+    for _ in range(10):
+      es_solver.iteration()
+    conv = exploitability.nash_conv(game, es_solver.average_policy())
+    print("Kuhn2P stratified, conv = {}".format(conv))
+    self.assertLess(conv, 1)
+
+  def test_external_sampling_leduc_2p_stratified_chance(self):
+    np.random.seed(SEED)
+    game = pyspiel.load_game("leduc_poker")
+    es_solver = external_sampling_mccfr.ExternalSamplingSolver(
+        game,
+        external_sampling_mccfr.AverageType.SIMPLE,
+        stratified_chance=True)
+    for _ in range(10):
+      es_solver.iteration()
+    conv = exploitability.nash_conv(game, es_solver.average_policy())
+    print("Leduc2P stratified, conv = {}".format(conv))
+    self.assertLess(conv, 5)
+
+  def test_stratified_chance_covers_all_uniform_outcomes(self):
+    np.random.seed(SEED)
+    game = pyspiel.load_game("kuhn_poker")
+    es_solver = external_sampling_mccfr.ExternalSamplingSolver(
+        game, stratified_chance=True)
+    state = game.new_initial_state()
+    expected = {outcome for outcome, _ in state.chance_outcomes()}
+    seen = [es_solver._sample_chance_outcome(state) for _ in range(len(expected))]
+    self.assertEqual(set(seen), expected)
+
   # Liar's dice takes too long, so disable this test. Leave code for reference.
   # pylint: disable=g-unreachable-test-method
   def disabled_test_external_sampling_liars_dice_2p_simple(self):
