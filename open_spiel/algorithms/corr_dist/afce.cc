@@ -98,7 +98,7 @@ std::string AFCEState::InformationStateString(Player player) const {
   //     is false and there is no defection infoset set yet
   //   - Directly after defection by the same player. Here defected? is true but
   //     the infoset is not yet set.
-  // After the defection, defected? is set to to true and the defection infoset
+  // After the defection, defected? is set to true and the defection infoset
   // is included in the infoset string.
   return absl::StrCat(infoset_str, config_.recommendation_delimiter,
                       HasDefected(player) ? "true " : "false ", rec_str,

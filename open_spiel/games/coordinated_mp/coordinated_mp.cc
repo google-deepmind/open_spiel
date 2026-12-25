@@ -127,7 +127,7 @@ int PenniesState::CurrentPlayer() const {
     return Player(0);
   }
   if (infoset_ == kNoInfoset) {
-    // When chance player acts, second player shoud have no action.
+    // When chance player acts, second player should have no action.
     SPIEL_CHECK_EQ(actionB_, kNoAction);
     return kChancePlayerId;
   }
