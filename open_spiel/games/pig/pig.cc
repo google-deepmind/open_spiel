@@ -30,7 +30,7 @@ namespace {
 enum ActionType { kRoll = 0, kStop = 1 };
 
 // Bin size for the information state vectors: how many score values to put
-// into one bin. Higher means more coarser.
+// into one bin. Higher means coarser.
 constexpr int kBinSize = 1;
 
 // Default parameters.

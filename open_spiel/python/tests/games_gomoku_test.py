@@ -54,7 +54,7 @@ class GamesGomokuTest(parameterized.TestCase):
     state.apply_action(1)
     hash1 = state.hash_value()
     sym1 = state.symmetric_hash()
-    # States related by symmetry shoud have different hashes
+    # States related by symmetry should have different hashes
     # but the same symmetric hash.
     state = game.new_initial_state()
     state.apply_action(5)
