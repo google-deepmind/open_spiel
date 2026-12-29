@@ -551,12 +551,21 @@ std::unique_ptr<State> OhHellState::ResampleFromInfostate(
   // A card's holder is known if: (a) it belongs to player_id (own hand), or
   // (b) it has been played (holder_ is nullopt, so its original holder is
   // public knowledge from the trick history).
-  // All other cards (unplayed cards in opponents' hands) are shuffleable.
+  // All other cards are shuffleable: unplayed cards in opponents' hands, and
+  // undealt cards, since player_id cannot tell which those are. Only the trump
+  // card is known to be undealt.
   std::vector<std::vector<int>> known(num_players_);
   std::vector<int> shuffleable;
+  int num_undealt = 0;
   for (int card = 0; card < deck_props_.NumCards(); ++card) {
     absl::optional<Player> p = initial_deal_[card];
-    if (!p.has_value()) continue;  // Not dealt to a player (leftover/trump).
+    if (!p.has_value()) {  // Not dealt to a player (leftover/trump).
+      if (card != trump_) {
+        shuffleable.push_back(card);
+        ++num_undealt;
+      }
+      continue;
+    }
     if (*p == player_id || !holder_[card].has_value()) {
       known[*p].push_back(card);
     } else {
@@ -612,7 +621,8 @@ std::unique_ptr<State> OhHellState::ResampleFromInfostate(
   }
 
   // Distribute shuffleable cards among hidden players, respecting voids.
-  // Phase 1: Iteratively force-assign cards that only one player can hold.
+  // Phase 1: Iteratively force-assign cards that only one player can hold, or
+  // that no player can hold, so that they must be undealt.
   std::vector<bool> assigned(shuffleable.size(), false);
   bool changed = true;
   while (changed) {
@@ -622,7 +632,7 @@ std::unique_ptr<State> OhHellState::ResampleFromInfostate(
       int card = shuffleable[i];
       int suit = static_cast<int>(deck_props_.CardSuit(card));
       Player sole = kInvalidPlayer;
-      int count = 0;
+      int count = num_undealt > 0 ? 1 : 0;  // The card may be undealt.
       for (Player p : hidden_players) {
         if (cards_needed[p] > 0 && !void_in[p][suit]) {
           sole = p;
@@ -630,8 +640,12 @@ std::unique_ptr<State> OhHellState::ResampleFromInfostate(
         }
       }
       if (count == 1) {
-        player_cards[sole].push_back(card);
-        --cards_needed[sole];
+        if (sole == kInvalidPlayer) {
+          --num_undealt;
+        } else {
+          player_cards[sole].push_back(card);
+          --cards_needed[sole];
+        }
         assigned[i] = true;
         changed = true;
       }
