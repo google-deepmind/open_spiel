@@ -13,6 +13,9 @@
 // limitations under the License.
 
 #include <algorithm>
+#include <functional>
+#include <memory>
+#include <set>
 
 #include "open_spiel/games/oh_hell/oh_hell.h"
 #include "open_spiel/spiel.h"
@@ -52,6 +55,26 @@ void BasicGameTests() {
   testing::RandomSimTest(
       *LoadGame("oh_hell(off_bid_penalty=true,points_per_trick=2)"), 1);
   testing::ResampleInfostateTest(*LoadGame("oh_hell"), /*num_sims=*/10);
+}
+
+// The cards that nobody holds are hidden too, so resampling must vary them.
+void ResampleVariesUndealtCardsTest() {
+  std::shared_ptr<const Game> game =
+      LoadGame("oh_hell(players=4,num_tricks_fixed=1)");
+  UniformProbabilitySampler uniform;
+  std::unique_ptr<State> state = game->NewInitialState();
+  // One trick, dealer 3, cards 0 to 3 to players 0 to 3, and card 4 turned up.
+  for (Action action : {1, 3, 0, 1, 2, 3, 4}) state->ApplyAction(action);
+  std::set<Action> held_by_player_1;
+  for (int i = 0; i < 2000; ++i) {
+    std::unique_ptr<State> sample =
+        state->ResampleFromInfostate(0, std::ref(uniform));
+    SPIEL_CHECK_EQ(sample->History()[2], 0);
+    SPIEL_CHECK_EQ(sample->History()[6], 4);
+    held_by_player_1.insert(sample->History()[3]);
+  }
+  // Every card but player 0's own and the trump card is possible.
+  SPIEL_CHECK_EQ(held_by_player_1.size(), 50);
 }
 
 std::string InformationStateTensorToString(Player player,
@@ -251,4 +274,5 @@ int main(int argc, char** argv) {
   open_spiel::oh_hell::BasicGameTests();
   open_spiel::oh_hell::GameConfigSimTest();
   open_spiel::oh_hell::InformationStateTensorTest();
+  open_spiel::oh_hell::ResampleVariesUndealtCardsTest();
 }
