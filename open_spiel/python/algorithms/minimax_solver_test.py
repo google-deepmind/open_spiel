@@ -36,6 +36,11 @@ class MinimaxSolverTest(absltest.TestCase):
     state = tic_tac_toe.new_initial_state()
     action_values = solver.action_values_from_state(state)
     print(f"Trembling opt. action values at initial state: {action_values}")
+    # The state value includes exploration over all legal actions.
+    value = solver.values_from_state(state)
+    expected_value = 0.9 * action_values.max() + 0.1 * action_values.mean()
+    self.assertAlmostEqual(value, expected_value)
+    self.assertEqual(value, solver.values_from_string(str(state)))
     # center is best in this case
     self.assertGreater(action_values.max(), 0.0)
     self.assertEqual(action_values.max(), action_values[4])

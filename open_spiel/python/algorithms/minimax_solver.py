@@ -113,9 +113,9 @@ class MinimaxSolver:
   def action_values_from_state(self, state: pyspiel.State) -> np.ndarray:
     return self.action_values_from_string(str(state))
 
-  def values_from_string(self, state_string_key: str) -> np.ndarray:
+  def values_from_string(self, state_string_key: str) -> float:
     return self._table[state_string_key].value
 
-  def values_from_state(self, state: pyspiel.State) -> np.ndarray:
-    return self.action_values_from_string(str(state))
+  def values_from_state(self, state: pyspiel.State) -> float:
+    return self.values_from_string(str(state))
 
