@@ -60,6 +60,21 @@ class AlphaRankTest(absltest.TestCase):
         hpts, m=m, alpha=alpha, use_local_selection_model=False)
     np.testing.assert_array_almost_equal(pi_hpts, expected_pi, decimal=4)
 
+  def test_large_payoff_gap(self):
+    # With the default alpha, the less fit strategy has u = -1000.
+    payoffs = np.array([[0., 5.], [-5., 0.]])
+    rhos, _, pi, _, _ = alpharank.compute([payoffs])
+    np.testing.assert_allclose(rhos, [[0., 0.], [1., 0.]])
+    np.testing.assert_allclose(pi, [1., 0.], atol=1e-12)
+
+  def test_multipop_small_fixation_probability(self):
+    # For m = 2 and u = -400, exp(800) overflows, but rho is representable.
+    payoffs = np.array([[4., 4.], [0., 0.]])
+    rho = alpharank._get_rho_sr_multipop(
+        payoffs, False, k=0, m=2, r=(1, 0), s=(0, 0), alpha=100
+    )
+    np.testing.assert_allclose(rho, 1. / (1. + np.exp(400.)), atol=0.)
+
   def test_constant_sum_transition_matrix(self):
     """Tests closed-form transition matrix computation for constant-sum case."""
 

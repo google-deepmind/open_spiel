@@ -112,6 +112,17 @@ def _get_singlepop_2player_fitness(payoff_table, payoffs_are_hpt_format, m,
   return fitness
 
 
+def _fixation_probability(u, m):
+  """Computes (1 - exp(-u)) / (1 - exp(-m*u)) for a constant fitness gap."""
+  u = float(u)
+  if u == 0:
+    return 1. / m
+  if u < 0:
+    # Multiply numerator and denominator by exp(m*u) to avoid overflow.
+    return np.exp((m - 1) * u) * np.expm1(u) / np.expm1(m * u)
+  return np.expm1(-u) / np.expm1(-m * u)
+
+
 def _get_rho_sr(payoff_table,
                 payoffs_are_hpt_format,
                 m,
@@ -157,11 +168,7 @@ def _get_rho_sr(payoff_table,
         )
       u = alpha * m / (m - 1) * (payoff_rs - payoff_sum / 2)
 
-    if np.isclose(u, 0, atol=1e-14):
-      # To avoid divide by 0, use first-order approximation when u is near 0
-      result = 1 / m
-    else:
-      result = (1 - np.exp(-u)) / (1 - np.exp(-m * u))
+    result = _fixation_probability(u, m)
   else:
     if payoff_sum is not None:
       raise ValueError('payoff_sum must be None for single-population games')
@@ -236,11 +243,7 @@ def _get_rho_sr_multipop(payoff_table_k,
 
   if use_fast_compute:
     u = alpha * (f_r - f_s)
-    if np.isclose(u, 0, atol=1e-14):
-      # To avoid divide by 0, use first-order approximation when u is near 0
-      result = 1 / m
-    else:
-      result = (1 - np.exp(-u)) / (1 - np.exp(-m * u))
+    result = _fixation_probability(u, m)
   else:
     summed = 0
     for l in range(1, m):
